@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec %}
+{% from "_icons.html" import icon %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Days — {{ site_title }}{% endblock %}
+
+{# ── One dated event: a birth or death on a given day, as a standardized person
+     row prefixed with a born/died pill. The cal-event classes stay on the row —
+     calendar.js keys the event-type filter and its *-hidden classes off them. #}
+{% macro event_li(e) %}
+  {% call person_row(e, extra_class='cal-event cal-event-' ~ e.kind) %}
+    <span class="cal-kind cal-kind-{{ e.kind }}">{{ 'born' if e.kind == 'born' else 'died' }}</span>
+  {% endcall %}
+{% endmacro %}
+
+{% block content %}
+<style>
+  /* Generated branch swatch colors (vault.get_branch_colors) — light + dark. */
+  .calendar-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %}
+  }
+  [data-theme="dark"] .calendar-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %}
+  }
+  {% for b in branches %}
+  .calendar-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="calendar-page explore-page panel-host-content" id="calendar-page">
+  <h1 class="page-title">
+    {{ icon('days') }}
+    Days
+  </h1>
+  <p class="page-intro">
+    A perpetual almanac of the family year, built from the births and deaths we can
+    pin to an exact day. Each day lists who was born or died on it, across every
+    generation.
+  </p>
+
+  {# "On this day" — sits above the frozen toolbar so it scrolls off; filled
+     client-side from the [data-md] rows below, so the frozen static build still
+     resolves the real current date in the browser. #}
+  <section class="cal-today" id="cal-today" hidden>
+    <h2 class="cal-today-head">On this day<span class="cal-today-date" id="cal-today-date"></span></h2>
+    <ul class="cal-events" id="cal-today-events"></ul>
+    <p class="cal-today-empty" id="cal-today-empty" hidden>Nothing on record for today.</p>
+  </section>
+
+  {# Frozen toolbar: the control row and the month jump nav stay pinned as the
+     list scrolls beneath them. #}
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="cal-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+      {# Event-type filter. Single-select dropdown; the option list is the single
+         source of truth, so a future date type (marriages, immigration, …) is one
+         more <button data-type="…"> here plus its events carrying cal-event-<type>. #}
+      <div class="cal-typefilter" id="cal-typefilter">
+        <button type="button" class="cal-typefilter-btn" aria-haspopup="true" aria-expanded="false">
+          <span class="cal-typefilter-label">All events</span>
+          {% include "_caret.html" %}
+        </button>
+        <div class="cal-typefilter-panel hidden" role="menu">
+          <button type="button" class="cal-type-opt active" data-type="all" role="menuitemradio" aria-checked="true">All events</button>
+          <button type="button" class="cal-type-opt" data-type="born" role="menuitemradio" aria-checked="false">Births</button>
+          <button type="button" class="cal-type-opt" data-type="died" role="menuitemradio" aria-checked="false">Deaths</button>
+        </div>
+      </div>
+      {{ ec(target='.cal-month:not(.cal-hidden)') }}
+    </div>
+
+    <nav class="cal-jump" aria-label="Jump to month">
+      {% for m in calendar.months %}
+      <a class="cal-jump-link {% if not m.days %}cal-jump-empty{% endif %}" href="#cal-month-{{ m.num }}">{{ m.name[:3] }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <p class="explore-summary" id="cal-summary">
+    {{ calendar.total }} events
+    ({{ calendar.born_count }} birth{{ '' if calendar.born_count == 1 else 's' }},
+    {{ calendar.died_count }} death{{ '' if calendar.died_count == 1 else 's' }})
+    across {{ calendar.day_count }} day{{ '' if calendar.day_count == 1 else 's' }} of the year.
+  </p>
+
+  {% for m in calendar.months %}
+  <details class="cal-month {% if not m.days %}cal-month-bare{% endif %}" id="cal-month-{{ m.num }}" data-month="{{ m.num }}" open>
+    <summary class="cal-month-head names-group-head"><span class="ng-label">{{ m.name }}</span>{% if m.days %} <span class="cal-month-count">{{ m.count }}</span>{% endif %}</summary>
+    {% if m.days %}
+    <ul class="cal-days">
+      {% for day in m.days %}
+      <li class="cal-day" data-md="{{ day.md }}">
+        <div class="cal-day-num"><span>{{ day.day }}</span></div>
+        <ul class="cal-events">
+          {% for e in day.events %}{{ event_li(e) }}{% endfor %}
+        </ul>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="cal-month-empty">No dated events.</p>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/calendar.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#calendar-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#cal-search' });</script>
+{% endblock %}

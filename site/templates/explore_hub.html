@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Explore — {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="hub-page explore-page">
+  <h1 class="page-title">
+    {{ icon('explore') }}
+    Explore
+  </h1>
+  <p class="page-intro">Different lenses on the same ancestors: their names, their dates, the order of their lives, how far back the tree reaches, and the distinctions they carried.</p>
+
+  <div class="hub-grid">
+    <a href="/generations" class="hub-card">
+      <span class="hub-card-head">{{ icon('generations', 'hub-card-icon') }}<span class="hub-card-title">Generations</span></span>
+      <span class="hub-card-desc">Ancestors documented at each generation and the DNA share they pass down.</span>
+      <span class="hub-card-stats">{{ hub_stats.generations }} generation{{ '' if hub_stats.generations == 1 else 's' }}</span>
+    </a>
+    {% if attributes_count %}
+    <a href="/attributes" class="hub-card">
+      <span class="hub-card-head">{{ icon('attributes', 'hub-card-icon') }}<span class="hub-card-title">Attributes</span></span>
+      <span class="hub-card-desc">Ancestors grouped by distinction: war service, public office, and more.</span>
+      <span class="hub-card-stats">{{ attributes_count }} {{ 'person' if attributes_count == 1 else 'people' }} tagged</span>
+    </a>
+    {% endif %}
+    <a href="/names" class="hub-card">
+      <span class="hub-card-head">{{ icon('names', 'hub-card-icon') }}<span class="hub-card-title">Names</span></span>
+      <span class="hub-card-desc">Given names and surnames across the family.</span>
+      <span class="hub-card-stats">{{ hub_stats.names }} name{{ '' if hub_stats.names == 1 else 's' }}</span>
+    </a>
+    <a href="/calendar" class="hub-card">
+      <span class="hub-card-head">{{ icon('days', 'hub-card-icon') }}<span class="hub-card-title">Days</span></span>
+      <span class="hub-card-desc">Birthdays and anniversaries laid out on a perpetual calendar.</span>
+      <span class="hub-card-stats">{{ hub_stats.days[0] }} event{{ '' if hub_stats.days[0] == 1 else 's' }} · {{ hub_stats.days[1] }} day{{ '' if hub_stats.days[1] == 1 else 's' }}</span>
+    </a>
+    <a href="/timeline" class="hub-card">
+      <span class="hub-card-head">{{ icon('timeline', 'hub-card-icon') }}<span class="hub-card-title">Timeline</span></span>
+      <span class="hub-card-desc">Life events arranged in chronological order.</span>
+      <span class="hub-card-stats">{{ hub_stats.timeline }} event{{ '' if hub_stats.timeline == 1 else 's' }}</span>
+    </a>
+    <a href="/lifespans" class="hub-card">
+      <span class="hub-card-head">{{ icon('lifespans', 'hub-card-icon') }}<span class="hub-card-title">Lifespans</span></span>
+      <span class="hub-card-desc">How long our ancestors lived, and how longevity shifted over time.</span>
+      <span class="hub-card-stats">median {{ hub_stats.lifespans[1] }} · {{ hub_stats.lifespans[0] }} lifespan{{ '' if hub_stats.lifespans[0] == 1 else 's' }}</span>
+    </a>
+    {% if region_count %}
+    <a href="/regions" class="hub-card">
+      <span class="hub-card-head">{{ icon('regions', 'hub-card-icon') }}<span class="hub-card-title">Regions</span></span>
+      <span class="hub-card-desc">The places each line called home, and the ocean crossings between them.</span>
+      <span class="hub-card-stats">{{ hub_stats.regions[0] }} place{{ '' if hub_stats.regions[0] == 1 else 's' }} · {{ hub_stats.regions[1] }} immigrant{{ '' if hub_stats.regions[1] == 1 else 's' }}</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

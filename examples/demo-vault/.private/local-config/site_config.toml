@@ -1,0 +1,43 @@
+# Site configuration for the demo vault: an invented family, Avery-Lind.
+# Every setting is explained in the toolkit's site/site_config.example.toml.
+
+[vault]
+# Relative to this file's folder, so "../.." is the vault's root.
+path = "../.."
+
+[site]
+family = "Avery-Lind"                  # "Avery-Lind Family History"
+manifest_short_name = "Genealogy"
+intro = "About/Intro.md"               # the home page's intro
+
+[people]
+# The focal couple, generation 0. Everyone else is counted back from them.
+focal = ["Walter_Avery", "Margit_Lind"]
+# The Tree page starts at their parents, one root per branch (the default, 2,
+# starts at grandparents, which suits a deeper tree).
+tree_start_generation = 1
+
+[privacy]
+# Anyone living, or born after this year with no death date, is shown as a name only.
+birth_year_cutoff = 1940
+
+[structure]
+# One side per focal person, one branch per focal parent.
+side_order = ["Avery", "Lind"]
+branch_order = ["Avery", "Webb", "Lind", "Berg"]
+
+[structure.side_blurb]
+Avery = "Avery and Webb lines"
+Lind  = "Lind and Berg lines"
+
+[structure.branch_blurb]
+Avery = "Farmers in Wayne County, Ohio, from the 1830s."
+Webb  = "From Pennsylvania to Ohio after the Civil War."
+Lind  = "From Ockelbo, Sweden, to Chisago County, Minnesota, in 1888."
+Berg  = "From Norway to Minnesota in 1891."
+
+[structure.branch_to_side]
+Avery = "Avery"
+Webb  = "Avery"
+Lind  = "Lind"
+Berg  = "Lind"

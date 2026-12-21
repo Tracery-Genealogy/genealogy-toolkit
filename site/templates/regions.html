@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_ec.html" import ec %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Regions — {{ site_title }}{% endblock %}
+
+{# One expandable row per place (or, on the Immigrants pane, per origin country).
+   Reuses the Attributes page's row classes so its hidden/recount CSS and the
+   branch-filter recount pattern apply unchanged. People render through the
+   shared person_row macro; region badges only appear on migration chains, since
+   the row already sits under its place heading. #}
+{% macro place_rows(entries) %}
+{% for e in entries %}
+<details class="attributes-row region-row" data-place="{{ e.key }}">
+  <summary>
+    <span class="attributes-summary">
+      <span class="region-badge" style="{{ e.key | region_badge_style }}">{{ e.key }}</span>
+    </span>
+    <span class="name-bars">{% for b in branches %}<span class="name-bar" data-branch="{{ b }}" title="{{ b }}"></span>{% endfor %}</span>
+    <span class="name-count"></span>
+  </summary>
+  <ul class="attributes-people">
+    {% for p in e.people %}
+    {{ person_row(p, regions='chain') }}
+    {% endfor %}
+  </ul>
+</details>
+{% endfor %}
+{% endmacro %}
+
+{% block content %}
+<style>
+  .regions-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %} }
+  [data-theme="dark"] .regions-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %} }
+  {% for b in branches %}
+  .regions-page .name-bar[data-branch="{{ b }}"],
+  .regions-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="hub-page regions-page explore-page panel-host-content" id="regions-page" data-branches='{{ branches | tojson }}'>
+  <h1 class="page-title">
+    {{ icon('regions') }}
+    Regions
+  </h1>
+  <p class="page-intro">Where the family's lines lived, and the crossings that brought them to the New World. Each row is a place; a person whose region tag traces a migration appears under every place along it, with the full path shown beside their name. The Immigrants view gathers everyone who crossed from the Old World to the New, grouped by where they set out from. Use the Filter in the top bar to narrow to a single line.</p>
+
+  <div class="names-tabs" role="tablist">
+    <button type="button" class="names-tab active" data-view="places" role="tab">Places</button>
+    <button type="button" class="names-tab" data-view="immigrants" role="tab">Immigrants</button>
+  </div>
+
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="regions-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+      {{ ec(target='.regions-pane:not(.hidden) .region-row:not(.hidden)') }}
+    </div>
+  </div>
+  <div class="explore-summary" id="regions-summary"></div>
+
+  <section class="regions-pane" data-view="places">
+    {% if regions.new_world %}
+    <section class="names-group regions-group">
+      <h3 class="names-group-head"><span class="ng-label">New World</span></h3>
+      {{ place_rows(regions.new_world) }}
+    </section>
+    {% endif %}
+    {% if regions.old_world %}
+    <section class="names-group regions-group">
+      <h3 class="names-group-head"><span class="ng-label">Old World</span></h3>
+      {{ place_rows(regions.old_world) }}
+    </section>
+    {% endif %}
+    {% if not regions.new_world and not regions.old_world %}
+    <p class="topics-empty">No one carries a region tag yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="regions-pane hidden" data-view="immigrants">
+    {% if regions.immigrants %}
+    <section class="names-group regions-group">
+      <h3 class="names-group-head"><span class="ng-label">Old World &rarr; New World</span></h3>
+      {{ place_rows(regions.immigrants) }}
+    </section>
+    {% else %}
+    <p class="topics-empty">No documented Old World &rarr; New World crossings yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/bars.js?v={{ asset_v }}"></script>
+<script src="/static/regions.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#regions-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#regions-search' });</script>
+{% endblock %}

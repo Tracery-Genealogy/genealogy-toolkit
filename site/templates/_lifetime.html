@@ -1,0 +1,24 @@
+{# "In their lifetime": world events from this person's life and places, with
+   their age at each (vault.build_lifetime over history.toml). Expects
+   `lifetime` and `person`; renders nothing when the list is empty. #}
+{% if lifetime %}
+{% set by = person.born_year | int %}{% set span = [(person.died_year | int) - by, 1] | max %}
+<details class="body-section lifetime-section" open>
+  <summary>In their lifetime</summary>
+  <div class="body-section-content">
+    <div class="lifetime-bar" aria-hidden="true">
+      {% for e in lifetime %}<span class="lifetime-tick tl-lane-{{ e.lane }}" style="left: {{ (((e.year if e.year > by else by) - by) / span * 100) | round(1) }}%" title="{{ e.label }} {{ e.title }}"></span>{% endfor %}
+    </div>
+    <div class="lifetime-ends"><span>{{ person.born_year }}</span><span>{{ person.died_year }}</span></div>
+    <ul class="lifetime-list">
+      {% for e in lifetime %}
+      <li class="tl-lane-{{ e.lane }}">
+        <span class="lifetime-age">{% if e.year < by %}born during{% else %}{{ 'about age' if e.rough else 'age' }} {{ e.age }}{% endif %}</span>
+        <span class="lifetime-what"><span class="lifetime-lane" aria-hidden="true"></span>{% if e.source and e.source.startswith('https://') %}<a class="tl-hist-link" href="{{ e.source }}" target="_blank" rel="noopener noreferrer" title="Read more">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}<span class="lifetime-yr">{{ e.label }}</span>{% if e.where %}<span class="lifetime-where">in {{ e.where }}</span>{% endif %}
+          {% if e.note %}<span class="lifetime-note">{{ e.note }}</span>{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}

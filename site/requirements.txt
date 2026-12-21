@@ -1,0 +1,7 @@
+flask>=3.0
+python-frontmatter>=1.1
+PyYAML>=6         # the guards parse frontmatter with it directly
+markdown>=3.6
+frozen-flask>=1.0
+Pillow>=10.1     # thumbs.py: tree-row avatar thumbnails; icons.py: the monogram icons
+tomli>=2.0; python_version < "3.11"  # config.py uses stdlib tomllib on 3.11+

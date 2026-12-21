@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ note.title }} — {{ site_title }}{% endblock %}
+
+{% block content %}
+
+<div class="source-page" data-lb-gallery>
+  <nav class="breadcrumb">
+    <a href="/">Family Tree</a>
+    <span class="crumb-sep">›</span>
+    <span>{{ note.title }}</span>
+  </nav>
+
+  {% if note.is_image %}
+  {% set meta = [note.document_type, note.date, note.place] | select | join(' · ') %}
+  <a class="source-hero" href="{{ note.file_url }}" target="_blank" rel="noopener" data-lb
+     data-lb-full="{{ note.file_url }}" data-lb-title="{{ note.title }}"
+     {% if meta %}data-lb-meta="{{ meta }}" {% endif %}title="View image">
+    <img src="{{ note.file_url }}" alt="{{ note.title }}" loading="lazy">
+  </a>
+  {% endif %}
+
+  <h1 class="person-name">{{ note.title }}</h1>
+
+  <div class="person-meta">
+    {% if note.document_type %}<span class="source-doc-type">{{ note.document_type }}</span>{% endif %}
+    <span class="source-grade source-grade--{{ note.grade|lower }}" title="Grade {{ note.grade }}: A = kept document/image, B = transcription, C = citation stub">Grade {{ note.grade }}</span>
+    {% if note.originality %}<span class="source-originality" title="Evidence originality">{{ note.originality }}</span>{% endif %}
+    {% if note.date %}<span class="person-dates">{{ note.date }}</span>{% endif %}
+    {% if note.place %}<span class="region-badge">{{ note.place }}</span>{% endif %}
+  </div>
+
+  {% if note.citation %}
+  <p class="source-citation">{{ note.citation | safe }}</p>
+  {% endif %}
+
+  {% if note.file_url and not note.is_image %}
+  <a class="doc-cta" href="{{ note.file_url }}" target="_blank" rel="noopener">
+    <span class="doc-cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></span>
+    <span class="doc-cta-text">
+      <span class="doc-cta-title">{% if note.file_url.startswith('http') %}View source online{% else %}View original document{% endif %} ↗</span>
+      <span class="doc-cta-sub">{% if note.document_type %}{{ note.document_type }}{% elif note.file_url.startswith('http') %}External source{% else %}Scanned document{% endif %}</span>
+    </span>
+  </a>
+  {% endif %}
+
+  {% if note.url or note.ids or note.copyright %}
+  <dl class="source-facts">
+    {% if note.url %}
+    <dt>Link</dt>
+    <dd><a href="{{ note.url }}" target="_blank" rel="noopener">{{ note.url }} ↗</a>{% if note.accessed %} <span class="source-accessed">(accessed {{ note.accessed }})</span>{% endif %}</dd>
+    {% endif %}
+    {% for id in note.ids %}
+    <dt>{{ id.label }}</dt>
+    <dd>{% if id.url %}<a href="{{ id.url }}" target="_blank" rel="noopener">{{ id.value }} ↗</a>{% else %}{{ id.value }}{% endif %}</dd>
+    {% endfor %}
+    {% if note.copyright %}
+    <dt>Copyright</dt>
+    <dd>{{ note.copyright }}</dd>
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  {% if note.people %}
+  <p class="source-backlinks">Appears on:
+    {% for p in note.people %}<a href="{{ p.url }}">{{ p.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+
+  <div class="person-body">
+    {{ note.body_html | safe }}
+  </div>
+</div>
+
+{% endblock %}

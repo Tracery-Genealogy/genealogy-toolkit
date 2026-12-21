@@ -1,0 +1,7 @@
+@.toolkit/AGENT-INSTRUCTIONS.md
+
+Clients that do not expand `@` imports must read and follow `.toolkit/AGENT-INSTRUCTIONS.md` before working in this vault. This file holds only what is particular to this family.
+
+## Private Instructions
+
+<!-- Put guidance specific to your data/implementation here -->

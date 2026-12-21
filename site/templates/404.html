@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found — {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="vault-page-header">
+  <h1>Page not found</h1>
+</div>
+<div class="vault-page-body">
+  <p>Nothing lives at this address. Three things account for almost every case:</p>
+  <ul>
+    <li><strong>The capitalization is off.</strong> Person addresses match the name exactly —
+      <code>/person/Jordan_Example</code>, not <code>/person/jordan_example</code>. A link that
+      lost its capital letters on the way to you lands here.</li>
+    <li><strong>A source needs its folder.</strong> People are addressed flat
+      (<code>/person/Jordan_Example</code>), but sources keep the folder they live in —
+      <code>/source/Vital_Records/Example/&hellip;</code>. Topic notes take either form.</li>
+    <li><strong>The person isn't published.</strong> Living relatives are deliberately left off this
+      site, and someone newly added to the research vault only appears after the next publish.</li>
+  </ul>
+  <p>Searching from the family tree is the quickest way to find someone without guessing at their
+    address: <a href="/">back to the family tree</a>.</p>
+</div>
+{% endblock %}

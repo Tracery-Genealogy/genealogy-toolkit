@@ -1,0 +1,162 @@
+# Site configuration for the family-history browser.
+#
+# Copy this file to .private/local-config/site_config.toml in your vault and edit
+# it (scripts/init_vault.py does that for a new vault), OR point
+# $GENEALOGY_SITE_CONFIG at a copy stored anywhere. Nothing here is read
+# from the code, so your family's details never live in the source tree.
+#
+# The example below describes a fictional two-side tree (Smith + Jones) so you
+# can see the exact shape. Replace every value with your own.
+#
+# A second tree from the same vault (one side only, or a cousin's family that shares
+# some branches) is a variant file beside this one: `base = "site_config.toml"` at its
+# top, then only the settings that differ ([site] names, [people].focal and
+# .branches, [structure] sides).
+# Tables merge key by key; any other value replaces the base's. Build or publish
+# it with $GENEALOGY_SITE_CONFIG pointing at the variant.
+
+[vault]
+# Path to your Obsidian vault folder (the one containing People/, Source_Notes/,
+# Source_Files/). Relative paths resolve against THIS file's folder, so from
+# <vault>/.private/local-config/ the vault's root is "../..".
+path = "../.."
+
+[site]
+family = "Smith-Jones"                 # the family's name: the site is "Smith-Jones Family
+                                       # History", its topbar "Smith-Jones Family" and its
+                                       # app "Smith-Jones Genealogy".
+# title = "Smith-Jones Family History"  # optional overrides of those three
+# brand = "Smith-Jones Family"
+# manifest_name = "Smith-Jones Genealogy"
+manifest_short_name = "Genealogy"
+# theme_color = "#7a2e2a"              # the site's color: its icon (the family's initials) and the
+                                       # browser and phone chrome; unset, the theme's accent
+# background_color = "#f6f1e9"         # the phone's splash screen; unset, the theme's paper
+# intro = "About/Intro.md"             # the home page's optional intro, relative to the vault
+# theme = "../my-theme"                # optional: a theme folder (colors and logo, see
+#                                      # the toolkit's site/theme/theme.toml)
+# researched_by = "Jane Smith"         # optional: "Researched by" in the footer and GEDCOM
+# researched_by_url = "https://…"      #   exports, linked when a URL is given
+# credit = false                       # leave out the footer's small "Made with Tracery's free toolkit" link
+# extensions = ["../my-extension"]     # optional: folders that add to the site without
+#                                      # forking it (README.md, Extensions)
+
+[people]
+# Slugs (file stems) of the focal person/couple who anchor the pedigree.
+# Each must match a person's file name (validate_branch_side.py checks). Generation
+# numbers on the site count up from these people.
+focal = ["Jane_Smith", "John_Jones"]
+# First generation displayed on the Tree page, counted from the focal people
+# (0 = focal people, 1 = parents, 2 = grandparents).
+# tree_start_generation = 2
+# People removed from the site ENTIRELY: no page, no name, no tree node, no
+# children-list entry — leaving a deliberate gap in the tree wherever they are
+# someone's parent or child. Reserve this for people who must not appear at
+# all, even as a name. Living relatives usually don't need it: the [privacy]
+# rules below already redact them to a name-only stub page, which keeps every
+# ancestry chain intact. Their markdown stays in the vault either way.
+excluded = ["Jane_Smith", "John_Jones", "Robert_Smith", "Ellen_Example"]
+# Build only these branches (from [structure].branch_order): everyone on the other
+# branches is left out like an excluded person, notes filed under those branches or
+# only about their people are withheld, and the sidebar shows just the sides these
+# branches roll up to. Notes that name both stay, with the others' names as plain text.
+# branches = ["Smith", "Doe"]
+
+[privacy]
+# Anyone with `life_status: living`, or born after this year with no recorded
+# death date, renders as a redacted stub (detail, dates, and avatar hidden;
+# name and tree position still shown).
+birth_year_cutoff = 1940
+
+# --- structure: sides + branches ------------------------------------------
+# Branches and sides are how you slice the tree. There is no fixed number and no
+# per-branch start generation: a branch is a label you put on people (the
+# `branch:` frontmatter field), and its depth is counted from the focal
+# people's parent links (focal = 0). Common setups:
+#   * One branch for the whole family:      branch_order = ["Family"]
+#   * Two branches, one per focal person:   branch_order = ["Smith", "Jones"]
+#   * Four, one per focal parent (as here): branch_order = ["Smith","Doe","Jones","Roe"]
+#   * Six or more: add branches for further lines (e.g. a sibling's spouse's family)
+# `branch_to_side` below is where you express the RELATIONSHIP between branches:
+# each side groups the branches that belong together (typically one focal person's
+# two parental lines). Sides drive the sidebar dividers, the side view, and how
+# the Generations family filter lets a reader isolate one line.
+[structure]
+# Sides are the top-level split of the tree (usually one per focal person).
+side_order = ["Smith", "Jones"]
+# Branches are the finer groupings shown in the sidebar, Names, and Generations.
+branch_order = ["Smith", "Doe", "Jones", "Roe"]
+
+[structure.side_blurb]
+Smith = "Smith and Doe lines"
+Jones = "Jones and Roe lines"
+
+[structure.branch_blurb]
+Smith = "A one-line description of this branch's origins, shown on the home page."
+Doe   = "Another branch description."
+Jones = "Another branch description."
+Roe   = "Another branch description."
+
+# Which side each branch rolls up under (used for sidebar dividers + side view).
+[structure.branch_to_side]
+Smith = "Smith"
+Doe   = "Smith"
+Jones = "Jones"
+Roe   = "Jones"
+
+# Optional: OKLCH hue (0-360) per branch for the Names-page usage bars. Omit this
+# whole table to auto-spread distinct hues evenly around the wheel.
+[structure.branch_hues]
+Smith = 55
+Doe   = 140
+Jones = 235
+Roe   = 320
+
+# --- attributes tags ---------------------------------------------------------
+# Curated at-a-glance badges shown on the person page and in the tree (the
+# `attributes:` frontmatter list on a person). Keep the set SMALL so the badges stay
+# meaningful. Each `[[tags]]` entry defines one tag; array order is render order.
+#   slug  = the value written in a person's `attributes:` list (also what the
+#           validate_attributes guard checks against)
+#   label = the short text shown on the badge
+#   title = the full-name hover tooltip
+#   hue   = OKLCH hue 0-360; lightness/chroma are fixed (shared with region badges)
+#           so contrast is uniform. Convention: wars warm (red ~25 for the oldest,
+#           ramping toward gold ~100), non-war cool (blue/violet/magenta ~210-320).
+# Omit this whole section to fall back to the built-in default catalog (config.py
+# DEFAULT_TAGS): rev_war, war_1812, civil_war, spanish_american_war, wwi, wwii,
+# military, died_in_service, political, local_office, clergy, founder, gentry,
+# physician, centenarian.
+# [[tags]]
+# slug  = "rev_war"
+# label = "Rev. War"
+# title = "American Revolutionary War"
+# hue   = 25
+#
+# [[tags]]
+# slug  = "gentry"
+# label = "Gentry"
+# title = "Titled nobility or landed gentry"
+# hue   = 270
+
+# ── Source-note id keys (optional) ────────────────────────────────────────────
+# The allowed key vocabulary for source notes' `ids:` frontmatter (hard external
+# record identifiers; validate_sources.py enforces keys and per-key uniqueness).
+# Omit to fall back to the built-in default catalog: fs_ark, findagrave,
+# newspapers_com, arkivdigital, geni, ancestry, gameo, billiongraves.
+# [source]
+# id_keys = ["fs_ark", "findagrave", "newspapers_com", "arkivdigital", "geni", "ancestry", "gameo", "billiongraves"]
+
+# ── Places (optional) ─────────────────────────────────────────────────────────
+# `region:` values must resolve to a key in site/places.tsv: every continent and
+# country, plus US states and Canadian provinces by postal code (validate_regions.py
+# checks). Add your own aliases here: a town or old name that lies inside one key,
+# shown on the badge as written and filed under the key.
+# [regions]
+# aliases = { "Mainz" = "Germany", "Hatley" = "QC" }
+
+# ── Guards of your own (optional) ─────────────────────────────────────────────
+# Scripts, relative to this file, that run-guards.sh runs after the toolkit's own
+# (guidance/guards.md). Each prints one summary line and exits non-zero on failure.
+# [guards]
+# extra = ["../../my-guards/validate_house_style.py"]

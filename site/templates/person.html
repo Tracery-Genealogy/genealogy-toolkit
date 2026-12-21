@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec, mark_read, focal_btn %}
+{% from "_topic_card.html" import topic_card %}
+
+{% block title %}{{ person.name }} — {{ site_title }}{% endblock %}
+
+{% block content %}
+
+<div class="person-split" id="person-split">
+  <div class="person-main-col" id="person-main-col" data-lb-gallery>
+
+    <div class="person-sticky-header">
+      {% if not person.private %}
+      <div class="person-page-actions">
+        {{ mark_read(slug=person.slug, label='this person') }}
+        {{ ec(scope='self-sections') }}
+        {{ focal_btn(person.slug, person.name) }}
+      </div>
+      {% endif %}
+      <nav class="breadcrumb">
+        <a href="/">Family Tree</a>
+        {% if person.side %}
+        <span class="crumb-sep">›</span>
+        <a href="/?branches={{ person.side }}">{{ person.side }}</a>
+        {% endif %}
+        <span class="crumb-sep">›</span>
+        <a href="/?highlight={{ person.surname }}">{{ person.surname.replace('_', ' ') }}</a>
+      </nav>
+      <div class="person-header">
+        {% if avatar %}
+        <a class="person-avatar" href="{{ avatar.note_url }}" data-lb
+           data-lb-full="{{ avatar.src_url }}" data-lb-title="{{ avatar.title }}" data-lb-note="{{ avatar.note_url }}"
+           title="{{ avatar.title }} — view">
+          <img src="{{ avatar.src_url }}" alt="{{ person.name }}" loading="lazy">
+        </a>
+        {% endif %}
+        <div class="person-header-text">
+        <h1 class="person-name">{{ person.name }}</h1>
+        {% set desc = person.description | replace('–', '') | replace('-', '') | trim %}
+        {% if desc and not person.private %}<p class="person-description">{{ person.description }}</p>{% endif %}
+        <div class="person-meta">
+          {# Left: the actual data. Right (.person-meta-status): the work signals
+             (profile confidence + internal review), which fold below when narrow. #}
+          <div class="person-meta-data">
+          {% if person.display_dates %}
+          <span class="person-dates">{{ person.display_dates }}{% if person.age_at_death %} <span class="person-age" title="Age at death, from recorded dates">({{ person.age_at_death }})</span>{% endif %}</span>
+          {% endif %}
+          {% if person.region %}{{ person.region | region_badges }}{% endif %}
+          {% if person.attributes and not person.private %}{{ person.attributes | tag_badges }}{% endif %}
+          {{ person.branch | branch_tag }}
+          {% if person.generations_back is not none and person.generations_back > 0 %}
+          <span class="gen-text meta-metric" title="Generations back">{{ person.generations_back }} generation{{ '' if person.generations_back == 1 else 's' }} back</span>
+          {% endif %}
+          {# Two readings of one number: the count, or — when it would be zero, so there
+             is nothing documented above this person — the frontier word in its place.
+             Mutually exclusive by construction, so neither ever hides the other. The
+             .meta-metric class puts the separator dot between consecutive bare-text
+             metrics (see style.css); per-parent confidence is the .edge-pair below. #}
+          {% if ancestor_count %}
+          <span class="anc-text meta-metric" title="Direct ancestors documented">{{ ancestor_count }} direct ancestor{{ '' if ancestor_count == 1 else 's' }}</span>
+          {% else %}
+          <span class="anc-text meta-metric" title="Nothing documented above this person yet">research frontier</span>
+          {% endif %}
+          </div>
+          <div class="person-meta-status">
+          {{ person.research_confidence | tier_marker(label=True) }}
+          {{ person | edge_pair }}
+          {% for t in slot("person_status") %}{% include t %}{% endfor %}
+          </div>
+        </div>
+        </div>{# /person-header-text #}
+      </div>
+    </div>
+
+    {# Condensed bar that fades in once the full header scrolls under the topbar
+       (all breakpoints). Kept inside #person-main-col so it inherits the content
+       column width and the duplicated ec control resolves to the same body
+       sections. #}
+    <div class="person-compact-bar" aria-hidden="true">
+      <div class="person-compact-inner">
+        {% if avatar %}
+        <img class="person-compact-avatar" src="{{ avatar.src_url }}" alt="" loading="lazy">
+        {% endif %}
+        <span class="person-compact-name">{{ person.name }}</span>
+        {% if not person.private %}
+        <div class="person-compact-actions">
+          {{ mark_read(slug=person.slug, label='this person') }}
+          {{ ec(scope='self-sections') }}
+          {{ focal_btn(person.slug, person.name) }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if person.private %}
+    <p class="private-notice">Details are private for living or possibly living individuals.</p>
+    {% else %}
+
+    {# ── Body, split around the media strip (Vitals → strip → Biography…) ── #}
+    {% if body_pre %}
+    <div class="person-body">
+      {{ body_pre | safe }}
+    </div>
+    {% endif %}
+    {% if sources.documents %}
+    {% with documents = sources.documents %}{% include "_media_strip.html" %}{% endwith %}
+    {% endif %}
+    {% if sources.contributors %}
+    {% set c = sources.contributors %}
+    <p class="contributors">With thanks to {{ c[0] if c | length == 1 else (c[:-1] | join(', ')) ~ ' and ' ~ c[-1] }},
+      who shared some of what's here.</p>
+    {% endif %}
+    {% if body_rest %}
+    <div class="person-body">
+      {{ body_rest | safe }}
+    </div>
+    {% endif %}
+
+    {# ── Children (own list, or pulled in per-mother for a father) ───────── #}
+    {% if children_html %}{{ children_html | safe }}{% endif %}
+
+    {# ── World events from their life (history.toml) ─────────────────────── #}
+    {% include "_lifetime.html" %}
+
+    {# ── Related topics (context / surname / region / hypothesis notes) ───── #}
+    {% if topics %}
+    <details class="body-section related-topics-section" open>
+      <summary>Related topics</summary>
+      <div class="body-section-content">
+        <div class="sources-grid topic-grid">
+          {% for t in topics %}{{ topic_card(t) }}{% endfor %}
+        </div>
+      </div>
+    </details>
+    {% endif %}
+
+    {# ── Rest of the body (Evidence etc.) — rendered by the route AFTER the
+         Children section above, so citations number in reading order ────────── #}
+    {% if body_post %}
+    <div class="person-body">
+      {{ body_post | safe }}
+    </div>
+    {% endif %}
+
+    {# Extensions' additions at the end of a person's page. #}
+    {% for t in slot("person_end") %}{% include t %}{% endfor %}
+
+    {# ── Sources (one continuous list: numbered references + attached) ───── #}
+    {% if sources.references or sources.uncited %}
+    <details class="body-section sources-section">
+      <summary>Sources</summary>
+      <div class="body-section-content">
+      {% with references = sources.references, uncited = sources.uncited %}{% include "_references.html" %}{% endwith %}
+      </div>{# /body-section-content #}
+    </details>
+    {% endif %}
+
+    {# Each tree section owns its own search + region filter, placed inside the
+       collapsible <details> so it scopes to that one tree and folds away with it.
+       A non-empty tree always contains a root <details>; skip the toolbar (but
+       still render the section) when that tree is empty. #}
+    <div class="trees-row">
+      <details class="body-section tree-section" open>
+        <summary>Ancestry{{ mark_read(scope='self-section', label='all ancestors') }}</summary>
+        {% if '<details' in anc_html %}
+        <div class="tree-topbar trees-row-topbar">
+          <input class="search-input tree-search" type="search"
+                 placeholder="Search ancestors…" autocomplete="off">
+        </div>
+        <div class="highlight-banner hidden">
+          <span class="highlight-msg"></span>
+          <button type="button" class="hl-clear">Clear</button>
+        </div>
+        {% endif %}
+        <div class="body-section-content">{{ anc_html | safe }}</div>
+      </details>
+      <details class="body-section tree-section" open>
+        <summary>Descendants{{ mark_read(scope='self-section', label='all descendants') }}</summary>
+        {% if '<details' in desc_html %}
+        <div class="tree-topbar trees-row-topbar">
+          <input class="search-input tree-search" type="search"
+                 placeholder="Search descendants…" autocomplete="off">
+        </div>
+        <div class="highlight-banner hidden">
+          <span class="highlight-msg"></span>
+          <button type="button" class="hl-clear">Clear</button>
+        </div>
+        {% endif %}
+        <div class="body-section-content">{{ desc_html | safe }}</div>
+      </details>
+    </div>
+
+    {% endif %}{# end not private #}
+
+  </div>{# /person-main-col #}
+
+  <div class="resize-handle person-resize-handle" id="person-resize-handle"></div>
+
+  <div id="person-panel" class="person-panel hidden">
+    <div id="person-panel-content"></div>
+  </div>
+</div>{# /person-split #}
+
+<script>
+  // Each tree section gets its own search (tree-filter.js), scoped to that
+  // section's tree and combined with the site-wide Filter. urlPrefix namespaces
+  // the ?q= param per section.
+  document.querySelectorAll('.trees-row .tree-section').forEach(function (sec) {
+    const tree = sec.querySelector('.pedigree-tree');
+    if (!tree || !sec.querySelector('.tree-search')) return;
+    const prefix = tree.classList.contains('pedigree-tree--desc') ? 'desc' : 'anc';
+    initTreeFilter({ root: sec, container: tree, urlPrefix: prefix });
+  });
+
+  // Build this page's URL with ?panel= set (or removed).
+  function panelURL(slug) {
+    const params = new URLSearchParams(location.search);
+    if (slug) params.set('panel', slug);
+    else params.delete('panel');
+    const qs = params.toString();
+    return qs ? '?' + qs : location.pathname;
+  }
+
+  // Open the side panel for a person slug; push a history entry unless restoring.
+  function openPanel(slug, push) {
+    fetch('/panel/' + slug)
+      .then(r => r.ok ? r.text() : Promise.reject(r.status))
+      .then(html => {
+        // Same fallback guard as static/panel.js: a host with no 404 page answers a
+        // missing panel with index.html at 200, which r.ok can't catch. Panel fragments
+        // never start with a doctype, so a full document means we got the home page.
+        if (/^\s*<!doctype/i.test(html)) return Promise.reject('fallback');
+        document.getElementById('person-panel-content').innerHTML = html;
+        if (typeof propagateBranchLinks === 'function') propagateBranchLinks(document.getElementById('person-panel-content'));
+        if (window.ecScan) window.ecScan(document.getElementById('person-panel-content'));  // bind the panel's expand/collapse controls
+        if (window.mrScan) window.mrScan(document.getElementById('person-panel-content'));   // bind the panel's "mark read" sweep buttons
+        if (window.initPanelHeader) window.initPanelHeader(document.getElementById('person-panel-content'));  // wire the scroll-away compact bar
+        if (window.mediaScan) window.mediaScan(document.getElementById('person-panel-content'));  // wire the panel's Media strip/grid toggle + arrows
+        if (window.vitalsScan) window.vitalsScan(document.getElementById('person-panel-content'));  // wire the panel's vitals more/less clamps
+      })
+      .catch(() => {
+        document.getElementById('person-panel-content').innerHTML =
+          '<p style="padding:1rem;color:var(--text-muted);font-style:italic">Could not load details.</p>';
+      })
+      .finally(() => {
+        document.getElementById('person-panel').classList.remove('hidden');
+        document.getElementById('person-split').classList.add('panel-open');
+        document.body.classList.add('panel-open');
+      });
+    if (push) history.pushState(null, '', panelURL(slug));
+  }
+
+  function closePanel(push) {
+    document.getElementById('person-panel').classList.add('hidden');
+    document.getElementById('person-split').classList.remove('panel-open');
+    document.body.classList.remove('panel-open');
+    if (push !== false) history.pushState(null, '', panelURL(null));
+  }
+
+  document.getElementById('person-main-col').addEventListener('click', function(e) {
+    const link = e.target.closest('a[href^="/person/"]');
+    if (!link) return;
+    if (window.matchMedia('(max-width: 860px)').matches) return; // mobile: let the link navigate to the full page
+    e.preventDefault();
+    openPanel(link.href.split('/').pop(), true);
+  });
+
+  // Back/Forward: sync the panel to whatever ?panel= the URL now carries.
+  window.addEventListener('popstate', function() {
+    const slug = new URLSearchParams(location.search).get('panel');
+    if (slug) openPanel(slug, false);
+    else closePanel(false);
+  });
+
+  // Restore an open side panel (?panel=Slug) on load — e.g. after Back from a source page.
+  (function() {
+    const slug = new URLSearchParams(location.search).get('panel');
+    if (slug) openPanel(slug, false);
+  })();
+
+  // Drag-to-resize (mirrors home-page behavior)
+  (function() {
+    const handle = document.getElementById('person-resize-handle');
+    const split  = document.getElementById('person-split');
+    const col    = document.getElementById('person-main-col');
+    if (!handle) return;
+    let startX, startW;
+    handle.addEventListener('mousedown', function(e) {
+      startX = e.clientX;
+      startW = col.getBoundingClientRect().width;
+      document.body.classList.add('resizing');
+      function onMove(e) { col.style.width = Math.max(260, startW + e.clientX - startX) + 'px'; }
+      function onUp()   { document.body.classList.remove('resizing'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+  })();
+
+  // Fade the condensed compact bar in once the full header has scrolled up under
+  // the topbar. The in-flow header is left untouched, so nothing reflows and the
+  // page never jumps.
+  (function() {
+    const bar = document.querySelector('.person-compact-bar');
+    const header = document.querySelector('.person-sticky-header');
+    if (!bar || !header || !('IntersectionObserver' in window)) return;
+    const topbarH = getComputedStyle(document.documentElement).getPropertyValue('--topbar-h').trim() || '56px';
+    new IntersectionObserver(function(entries) {
+      bar.classList.toggle('is-visible', !entries[0].isIntersecting);
+    }, { rootMargin: '-' + topbarH + ' 0px 0px 0px', threshold: 0 }).observe(header);
+  })();
+</script>
+
+{% endblock %}

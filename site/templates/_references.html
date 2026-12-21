@@ -1,0 +1,53 @@
+{# The Sources list for a page: numbered references (in inline-citation
+   order — each id="src-N" is the target of the body superscripts and the media
+   strip), then the attached-but-uncited notes in the same row style under a
+   quiet divider (each id="att-<stem>", also strip-targetable). Every row is a
+   whole-row link to the note's /source/ page: a small thumbnail (or doc icon),
+   the citation, and a metadata line (grade, type, date, place). Caller sets
+   `references` and optionally `uncited`. #}
+{% macro ref_thumb(r) %}
+{% if r.is_image and r.src_url %}
+<img class="source-ref-thumb" src="{{ r.src_url }}" alt="" loading="lazy">
+{% else %}
+<span class="source-ref-thumb source-ref-thumb--doc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></span>
+{% endif %}
+{% endmacro %}
+{% macro ref_body(r) %}
+<span class="source-ref-body">
+  <span class="source-ref-citation">{{ r.citation | safe }}</span>
+  <span class="source-ref-meta">
+    <span class="source-grade source-grade--{{ r.grade | lower }}" title="Grade {{ r.grade }}: A = kept document/image, B = transcription, C = citation stub">{{ r.grade }}</span>
+    {% if r.document_type %}<span class="source-ref-meta-item">{{ r.document_type }}</span>{% endif %}
+    {% if r.date %}<span class="source-ref-meta-item">{{ r.date }}</span>{% endif %}
+    {% if r.place %}<span class="source-ref-meta-item">{{ r.place }}</span>{% endif %}
+  </span>
+</span>
+{# A set-aside note (`hidden: true`) has no /source/ page — its citation still
+   shows, the row just isn't clickable. #}
+{% if r.note_url %}<a class="source-ref-link" href="{{ r.note_url }}" aria-label="View source page"></a>{% endif %}
+{% endmacro %}
+{% if references %}
+<ol class="source-references">
+  {% for r in references %}
+  <li id="src-{{ r.n }}" class="source-ref{% if not r.note_url %} source-ref--nolink{% endif %}">
+    <span class="source-ref-num" aria-hidden="true">{{ r.n }}</span>
+    {{ ref_thumb(r) }}
+    {{ ref_body(r) }}
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% if uncited %}
+<div class="source-uncited">
+  <p class="source-uncited-head">Attached, not cited</p>
+  <ul class="source-references source-references--uncited">
+    {% for r in uncited %}
+    <li id="att-{{ r.stem }}" class="source-ref">
+      <span class="source-ref-num" aria-hidden="true">{{ r.n }}</span>
+      {{ ref_thumb(r) }}
+      {{ ref_body(r) }}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

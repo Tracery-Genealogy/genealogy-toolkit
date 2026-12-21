@@ -1,0 +1,21 @@
+.DS_Store
+*.swp
+*.swo
+*~
+.obsidian/
+
+# Python
+__pycache__/
+*.pyc
+
+# Web app
+site/.venv/
+site/build/
+site/.env
+# A local site config may live here (copy site_config.example.toml)
+site/instance/
+
+# Local config / generated vaults
+genealogy.toml
+/my-vault/
+

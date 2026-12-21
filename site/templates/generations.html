@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_ec.html" import ec %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Generations — {{ site_title }}{% endblock %}
+
+{% block content %}
+<style>
+  .gen-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %} }
+  [data-theme="dark"] .gen-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %} }
+  {% for b in branches %}
+  .gen-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="hub-page gen-page explore-page panel-host-content" id="gen-page">
+  <h1 class="page-title">
+    {{ icon('generations') }}
+    Generations
+  </h1>
+  <p class="page-intro">Everyone is descended from two parents, four grandparents, eight great-grandparents; the number of ancestors doubles every generation, while the average share of DNA inherited from any one of them halves just as fast. Each row below counts the direct ancestors documented in this tree against that generation's slots, next to the average genetic share each of those ancestors passes down. Expand a row to see the ancestors themselves, spouses paired, each marked with a colored square for their branch. Use the Filter in the top bar to narrow the chart to a single line; its other choices and the search box narrow the names shown, while the coverage bars always count the whole selection of families.</p>
+
+  {% if generations %}
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="gen-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+      {{ ec(target='.gen-row:not(.hidden)') }}
+    </div>
+  </div>
+  <div class="explore-summary" id="gen-summary"></div>
+  <div class="gen-table" data-branches='{{ branches | tojson }}'>
+    <div class="gen-head">
+      <span></span>
+      <span></span>
+      <span>Documented ancestors</span>
+      <span>Average DNA share per ancestor</span>
+    </div>
+    {% for g in generations %}
+    <details class="gen-row" data-gen="{{ g.n }}" data-counts='{{ g.by_branch | tojson }}'>
+      <summary>
+        <span class="gen-summary">
+          <span class="gen-caret" aria-hidden="true">&#9654;</span>
+          <span class="gen-label">
+            <span class="gen-name">{{ g.label }}</span>
+            <span class="gen-meta">generation {{ g.n }}</span>
+          </span>
+          <span class="gen-bar">
+            <span class="gen-bar-track"><span class="gen-bar-fill" style="width: {{ '%.1f' % g.bar_pct }}%"></span></span>
+            <span class="gen-bar-count"><span class="gen-doc">{{ g.documented }}</span> of <span class="gen-poss">{{ g.possible }}</span></span>
+          </span>
+          <span class="gen-share">
+            <span class="gen-share-track"><span class="gen-share-fill" style="width: {{ '%.2f' % g.share_pct }}%"></span></span>
+            <span class="gen-share-label">{% if g.n > 0 %}1/{{ g.share_denom }}&ensp;·&ensp;{% endif %}{{ g.share_pct_label }}%</span>
+          </span>
+        </span>
+      </summary>
+      <div class="gen-body">
+        {% if g.couples %}
+        {% for c in g.couples %}
+        <ul class="gen-couple" data-branch="{{ c.branch }}">
+          {% for p in c.members %}
+          {{ person_row(p, extra_class='gen-member', paired=(not loop.first), suffix=('spouse' if not loop.first else '')) }}
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        {% else %}
+        <p class="gen-people-empty">Living; not listed.</p>
+        {% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+
+  <div class="gen-notes">
+    <p>Generations are numbered from the focal people outward, matching the numbers on the tree: generation 0 is the focal couple, generation 1 their parents, generation 2 their grandparents, and so on. Each share is the average fraction of a focal person's DNA an ancestor at that generation passes down. The default view combines both focal people's lines, so generation 1 holds four parents; narrow the Filter's families to a single side to read one person's pedigree.</p>
+    <p>The shares are averages. Chromosomes recombine in large blocks, so the amount actually inherited from any particular ancestor varies widely, and beyond roughly seven generations it is common for a genealogical ancestor to have contributed no detectable DNA at all.</p>
+    <p>The theoretical slot count doubles without limit, but the number of distinct ancestors does not. Cousins married, so the same person often fills more than one slot, a phenomenon known as pedigree collapse. A documented person is counted once here even when they occupy several slots.</p>
+  </div>
+  {% else %}
+  <p class="page-intro">No generation data yet. The tree has no ancestors linked upward from the focal people.</p>
+  {% endif %}
+</div>
+{% include "_person_panel.html" %}
+</div>
+<script type="application/json" id="gen-slot-model">{{ slot_model | tojson }}</script>
+<script src="/static/generations.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#gen-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#gen-search' });</script>
+{% endblock %}

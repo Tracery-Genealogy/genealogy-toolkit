@@ -1,0 +1,140 @@
+{% from "_ec.html" import ec, mark_read, focal_btn %}
+{% from "_topic_card.html" import topic_card %}
+{# The full header lives inside .panel-scroll so it scrolls away; the condensed
+   .panel-compact-bar fades in once it leaves (wired by initPanelHeader). The
+   actions sit in a separately-pinned .panel-actions after the scroll region, so
+   Close / expand / unread stay reachable the whole time. #}
+<div class="panel-scroll" data-lb-gallery>
+  <div class="panel-compact-bar" aria-hidden="true">
+    {% if avatar %}<img class="panel-compact-avatar" src="{{ avatar.src_url }}" alt="" loading="lazy">{% endif %}
+    <span class="panel-compact-name">{{ person.name }}</span>
+  </div>
+  <div class="panel-header">
+    {% if avatar %}
+    <a class="person-avatar panel-avatar" href="{{ avatar.note_url }}" data-lb
+       data-lb-full="{{ avatar.src_url }}" data-lb-title="{{ avatar.title }}" data-lb-note="{{ avatar.note_url }}"
+       title="{{ avatar.title }} — view">
+      <img src="{{ avatar.src_url }}" alt="{{ person.name }}" loading="lazy">
+    </a>
+    {% endif %}
+    <div class="panel-header-text">
+      <h2 class="panel-name">{{ person.name }}</h2>
+      {% set desc = person.description | replace('–', '') | replace('-', '') | trim %}
+      {% if desc and not person.private %}<p class="person-description panel-description">{{ person.description }}</p>{% endif %}
+      <div class="panel-meta">
+        <div class="person-meta-data">
+        {% if person.display_dates %}<span class="person-dates">{{ person.display_dates }}{% if person.age_at_death %} <span class="person-age" title="Age at death, from recorded dates">({{ person.age_at_death }})</span>{% endif %}</span>{% endif %}
+        {% if person.region %}{{ person.region | region_badges }}{% endif %}
+        {% if person.attributes and not person.private %}{{ person.attributes | tag_badges }}{% endif %}
+        {{ person.branch | branch_tag }}
+        {% if person.generations_back is not none and person.generations_back > 0 %}<span class="gen-text meta-metric">{{ person.generations_back }} generation{{ '' if person.generations_back == 1 else 's' }} back</span>{% endif %}
+        {# Count, or the frontier word when it would be zero — see person.html. #}
+        {% if ancestor_count %}<span class="anc-text meta-metric" title="Direct ancestors documented">{{ ancestor_count }} direct ancestor{{ '' if ancestor_count == 1 else 's' }}</span>{% else %}<span class="anc-text meta-metric" title="Nothing documented above this person yet">research frontier</span>{% endif %}
+        </div>
+        <div class="person-meta-status">
+        {{ person.research_confidence | tier_marker(label=True) }}
+        {{ person | edge_pair }}
+        {% for t in slot("person_status") %}{% include t %}{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% if person.private %}
+<div class="panel-section">
+  <p class="private-notice">Details are private for living or possibly living individuals.</p>
+</div>
+{% else %}
+
+{% if body_pre %}
+<section class="panel-section person-body">
+  {{ body_pre | safe }}
+</section>
+{% endif %}
+
+{% if sources.documents %}
+<section class="panel-section">
+  {% with documents = sources.documents %}{% include "_media_strip.html" %}{% endwith %}
+  {% if sources.contributors %}{% set c = sources.contributors %}
+  <p class="contributors">With thanks to {{ c[0] if c | length == 1 else (c[:-1] | join(', ')) ~ ' and ' ~ c[-1] }},
+    who shared some of what's here.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if body_rest %}
+<section class="panel-section person-body">
+  {{ body_rest | safe }}
+</section>
+{% endif %}
+
+{% if children_html %}
+<section class="panel-section">{{ children_html | safe }}</section>
+{% endif %}
+
+{% if lifetime %}
+<section class="panel-section">{% include "_lifetime.html" %}</section>
+{% endif %}
+
+{% if topics %}
+<section class="panel-section">
+  <details class="body-section" open>
+  <summary>Related topics</summary>
+  <div class="body-section-content">
+    <div class="sources-grid topic-grid">
+      {% for t in topics %}{{ topic_card(t) }}{% endfor %}
+    </div>
+  </div>
+  </details>
+</section>
+{% endif %}
+
+{% if body_post %}
+<section class="panel-section person-body">
+  {{ body_post | safe }}
+</section>
+{% endif %}
+
+{% for t in slot("panel_end") %}{% include t %}{% endfor %}
+
+{% if sources.references or sources.uncited %}
+<section class="panel-section">
+  <details class="body-section">
+  <summary>Sources</summary>
+  <div class="body-section-content">
+  {% with references = sources.references, uncited = sources.uncited %}{% include "_references.html" %}{% endwith %}
+  </div>{# /body-section-content #}
+  </details>
+</section>
+{% endif %}
+
+<div class="panel-section trees-row-panel">
+  <details class="body-section tree-section" open>
+    <summary>Ancestry{{ mark_read(scope='self-section', label='all ancestors') }}</summary>
+    <div class="body-section-content">{{ anc_html | safe }}</div>
+  </details>
+  <details class="body-section tree-section" open>
+    <summary>Descendants{{ mark_read(scope='self-section', label='all descendants') }}</summary>
+    <div class="body-section-content">{{ desc_html | safe }}</div>
+  </details>
+</div>
+
+{% endif %}
+</div>{# /panel-scroll #}
+
+{# Pinned to the panel's top-right corner (absolute within the sticky .person-panel),
+   so it stays put while the header scrolls away beneath it. #}
+<div class="panel-actions">
+  {% if not person.private %}
+  {{ mark_read(slug=person.slug, label='this person') }}
+  {{ ec(scope='self-sections') }}
+  {{ focal_btn(person.slug, person.name) }}
+  {% endif %}
+  <a href="{{ person.url }}" class="panel-fullpage" title="Open full page" aria-label="Open full page">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      <polyline points="15 3 21 3 21 9"/>
+      <line x1="10" y1="14" x2="21" y2="3"/>
+    </svg>
+  </a>
+  <button class="panel-close" onclick="closePanel()" title="Close">×</button>
+</div>

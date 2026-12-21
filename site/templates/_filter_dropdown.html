@@ -1,0 +1,50 @@
+{# Generic multi-select filter dropdown, wired by initMultiSelect
+   (static/multi-filter.js); the research pages' Categories and Place use it. Reuses the region filter's CSS
+   classes wholesale so every dropdown looks identical.
+
+   kind    — machine name; becomes data-kind, data-param, and the id ("regions",
+             "tags", "gens"). The JS matches rows on the corresponding data
+             attribute (data-regions / data-tags / data-gen).
+   label   — the trigger button text ("Region", "Attributes", "Generations").
+   groups  — [{label, options: [{value, label, style?, badge_class?}]}]; a group
+             with a label gets a select-all tri-state header.
+   pinned  — options rendered in their own headerless group above the others
+             (e.g. the Old World → New World immigrants entry).
+   scope   — id suffix when the same kind appears twice on a page (person page).
+   short   — abbreviated label shown at mobile widths (e.g. "Gens", "Attribs"). #}
+{% macro filter_dropdown(kind, label, groups, pinned=[], scope='', title='', short='') %}
+<div class="region-filter" id="{{ kind }}-filter{% if scope %}-{{ scope }}{% endif %}" data-kind="{{ kind }}" data-param="{{ kind }}">
+  <button type="button" class="region-filter-btn" aria-haspopup="true" aria-expanded="false"
+          title="{{ title or 'Filter by ' ~ label | lower }}"><span class="filter-label-full">{{ label }}</span><span class="filter-label-short">{{ short or label }}</span><span class="region-filter-count"></span>{% include "_caret.html" %}</button>
+  <div class="region-filter-panel hidden">
+    {% if pinned %}
+    <div class="region-filter-group region-filter-pinned">
+      {% for opt in pinned %}
+      <label class="region-filter-option">
+        <input type="checkbox" value="{{ opt.value }}">
+        <span class="{{ opt.badge_class or 'region-badge' }}"{% if opt.style %} style="{{ opt.style }}"{% endif %}>{{ opt.label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="region-filter-groups">
+      {% for group in groups %}
+      <div class="region-filter-group">
+        {% if group.label %}
+        <label class="region-filter-group-head" title="Select or clear this whole group">
+          <input type="checkbox" class="region-filter-group-toggle">
+          <span class="region-filter-group-label">{{ group.label }}</span>
+        </label>
+        {% endif %}
+        {% for opt in group.options %}
+        <label class="region-filter-option">
+          <input type="checkbox" value="{{ opt.value }}">
+          <span class="{{ opt.badge_class or 'region-badge' }}"{% if opt.style %} style="{{ opt.style }}"{% endif %}>{{ opt.label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec %}
+{% from "_topic_card.html" import topic_card %}
+{% from "_icons.html" import icon %}
+
+{% set section_meta = {
+  'sources':    {'title': 'Sources',    'index': sources,    'kind': 'source', 'group': 'type',     'min': '280px',
+                 'groupby': [('type', 'Type'), ('decade', 'Decade'), ('branch', 'Branch')], 'search_types': ['source'],
+                 'intro': 'The documents behind the tree — every source note with its citation, image, and the people it establishes.'},
+  'context':    {'title': 'Context',    'index': context,    'kind': 'topic',  'group': 'category', 'min': '230px',
+                 'groupby': [('category', 'Category'), ('branch', 'Branch'), ('region', 'Region'), ('date', 'Date')], 'search_types': ['context'],
+                 'intro': 'Background essays behind the profiles — the places, communities, migrations, events, and customs several ancestors shared, written once and linked from each.'},
+  'hypotheses': {'title': 'Open questions', 'index': hypotheses, 'kind': 'topic',  'group': 'status',   'min': '230px',
+                 'groupby': [('status', 'Status'), ('branch', 'Branch')], 'search_types': ['hypothesis'],
+                 'intro': 'Contested or unresolved claims — brick walls and rejected attributions, each with its evidence and the record that would decide it.'},
+} %}
+{% set meta = section_meta[section] %}
+
+{% block title %}{{ meta.title }} — {{ site_title }}{% endblock %}
+
+{# ── One source-note card: thumb (when an image) to the left of a body holding the
+     title + preview line (type · date · place · people) + branch tags. The data-*
+     attributes research.js filters and regroups on live on the <a>. ── #}
+{% macro source_card(e) %}
+<a href="{{ e.note_url }}" class="source-doc-card research-card source-card"
+   data-key="{{ e.stem }}" data-sort="{{ e.title | lower }}"
+   data-branch="{{ e.branches | join('|') }}" data-people="{{ e.people_public | join('|') }}"
+   data-type="{{ e.document_type | trim or 'Other' }}" data-decade="{{ e.decade }}">
+  {% if e.is_image and e.src_url %}<img class="research-thumb" src="{{ e.src_url }}" alt="" loading="lazy">{% endif %}
+  <span class="source-card-body">
+    <span class="source-doc-link source-doc-title">{{ e.title }}</span>
+    {% if e.preview %}<span class="research-preview">{{ e.preview }}</span>{% endif %}
+    {% if e.branches %}<span class="topic-card-meta">{% for b in e.branches %}{{ b | branch_tag }}{% endfor %}</span>{% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{# ── A pane's default-axis group sections, each a full-width responsive card grid.
+     research.js owns this container after the first regroup; this is the baseline. ── #}
+{% macro groups_container(groups, kind) %}
+<div class="research-groups">
+  {% for g in groups %}
+  <details class="body-section topics-group research-group" data-key="{{ g.key }}" open>
+    <summary>{{ g.label }} <span class="topics-group-count research-group-count">{{ g.entries | length }}</span></summary>
+    <div class="body-section-content">
+      <div class="research-grid">
+        {% for e in g.entries %}{% if kind == 'source' %}{{ source_card(e) }}{% else %}{{ topic_card(e, research=True) }}{% endif %}{% endfor %}
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+  {% if not groups %}<p class="topics-empty">Nothing here yet.</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<style>
+  /* Generated branch bar colors (vault.get_branch_colors) — light + dark. */
+  .research-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %}
+  }
+  [data-theme="dark"] .research-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %}
+  }
+  {% for b in branches %}
+  .research-page .fname-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="research-page" id="research-page" data-lens-scope="families" style="--research-card-min: {{ meta.min }};"
+     data-initial-tab="{{ section }}" data-branches="{{ branches | join('|') }}">
+  <h1 class="page-title">
+    {{ icon(section) }}
+    {{ meta.title }}
+  </h1>
+  <p class="page-intro">{{ meta.intro }}</p>
+
+  {# Branch color key — items hide as branches are filtered out (see research.js). #}
+  <div class="names-key" id="names-key">
+    {% for b in branches %}
+    <span class="names-key-item" data-branch="{{ b }}">
+      <span class="fname-swatch" data-branch="{{ b }}" aria-hidden="true"></span>{{ b }}
+    </span>
+    {% endfor %}
+  </div>
+
+  <div class="tree-topbar research-topbar sticky-toolbar">
+    <input id="research-search" class="search-input" type="search"
+           placeholder="Search {{ meta.title | lower }}…" autocomplete="off">
+    <select class="research-groupby-select" aria-label="Group by" title="Group by">
+      {% for axis, label in meta.groupby %}
+      <option value="{{ axis }}">By {{ label | lower }}</option>
+      {% endfor %}
+    </select>
+    {% if section == 'context' %}
+    <div class="names-groupby research-viewtoggle" role="group" aria-label="View">
+      <button type="button" class="groupby-btn view-btn" data-view="cards" title="Card grid">Cards</button>
+      <button type="button" class="groupby-btn view-btn" data-view="list" title="One row per note">List</button>
+    </div>
+    {% from "_filter_dropdown.html" import filter_dropdown %}
+    {# Category options come from the built index: only categories in use, in
+       canonical order, each styled as its chip. #}
+    {% set cat_options = [] %}
+    {% for g in context.groups %}
+    {% set _ = cat_options.append({'value': g.key, 'label': g.label,
+                                   'badge_class': 'topic-type-chip topic-type-chip--' ~ g.key}) %}
+    {% endfor %}
+    {{ filter_dropdown('categories', 'Categories', [{'label': '', 'options': cat_options}],
+                       short='Cats', title='Filter by category') }}
+    {# "Place" filters notes by where they're about. It isn't the site-wide Filter's
+       Regions (people), so it gets its own name and ?place= param. #}
+    {{ filter_dropdown('place', 'Place', context_regions,
+                       pinned=[{'value': 'Immigrants', 'label': 'Old World → New World'}],
+                       title='Filter notes by place') }}
+    {% endif %}
+    {{ ec() }}
+  </div>
+  <div class="names-summary" id="research-summary"></div>
+
+  <section class="names-pane research-pane" data-tab="{{ section }}" data-default-group="{{ meta.group }}" data-group="{{ meta.group }}"
+           {%- if section == 'context' %} data-region-order="{{ context_region_order | join('|') }}"{% endif %}>
+    {{ groups_container(meta.index.groups, meta.kind) }}
+  </section>
+</div>
+
+<script src="/static/research.js?v={{ asset_v }}"></script>
+<script>initFullTextSearch({ input: '#research-search', types: {{ meta.search_types | tojson }} });</script>
+{% endblock %}

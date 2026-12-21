@@ -1,0 +1,327 @@
+# The place taxonomy behind `region:` tags: every key a tag may use. Read by regions.py.
+#
+# Columns (tab-separated): key, kind, parent, latitude, longitude.
+#   continent    a whole continent, the honest tag for an undocumented origin
+#                ("Europe"). Neutral badge. No parent or coordinates.
+#   country      parent = its continent.
+#   subdivision  a state or province, parent = its country. Only for countries
+#                where trees routinely know the state: the USA and Canada.
+#                Their keys are postal codes; everywhere else keys are names,
+#                because more codes would collide (WA is Washington and
+#                Western Australia).
+#   area         a coarse part of a country, for when only that is known
+#                ("New England"). parent = its country.
+#
+# Coordinates are approximate centroids. They only set order (and so badge
+# color): north to south in the Americas and Africa, west to east elsewhere.
+# A tag names where the place is on today's map; old names go in regions.py's
+# REGION_ALIASES, and only when the old place lies inside one key.
+
+North America	continent
+South America	continent
+Europe	continent
+Africa	continent
+Asia	continent
+Oceania	continent
+
+# North America
+Greenland	country	North America	72.0	-40.0
+Canada	country	North America	60.0	-96.0
+USA	country	North America	39.0	-98.0
+Bermuda	country	North America	32.3	-64.8
+Bahamas	country	North America	24.2	-76.0
+Mexico	country	North America	23.6	-102.5
+Cuba	country	North America	21.5	-79.0
+Dominican Republic	country	North America	18.7	-70.2
+Haiti	country	North America	19.0	-72.3
+Jamaica	country	North America	18.1	-77.3
+Saint Kitts and Nevis	country	North America	17.3	-62.7
+Antigua and Barbuda	country	North America	17.1	-61.8
+Belize	country	North America	17.2	-88.5
+Guadeloupe	country	North America	16.2	-61.6
+Guatemala	country	North America	15.6	-90.3
+Dominica	country	North America	15.4	-61.4
+Honduras	country	North America	14.8	-86.6
+Martinique	country	North America	14.6	-61.0
+Saint Lucia	country	North America	13.9	-61.0
+El Salvador	country	North America	13.8	-88.9
+Saint Vincent and the Grenadines	country	North America	13.2	-61.2
+Barbados	country	North America	13.2	-59.5
+Nicaragua	country	North America	12.9	-85.0
+Aruba	country	North America	12.5	-70.0
+Curaçao	country	North America	12.2	-69.0
+Grenada	country	North America	12.1	-61.7
+Trinidad and Tobago	country	North America	10.7	-61.2
+Costa Rica	country	North America	9.9	-84.1
+Panama	country	North America	8.5	-80.1
+
+# Canada's provinces and territories
+NU	subdivision	Canada	70.3	-83.1
+NT	subdivision	Canada	64.8	-119.2
+YT	subdivision	Canada	64.3	-135.0
+AB	subdivision	Canada	55.0	-115.0
+SK	subdivision	Canada	54.0	-106.0
+MB	subdivision	Canada	54.0	-97.0
+BC	subdivision	Canada	53.7	-127.6
+NL	subdivision	Canada	53.1	-57.7
+QC	subdivision	Canada	52.9	-72.0
+ON	subdivision	Canada	50.0	-85.0
+NB	subdivision	Canada	46.5	-66.2
+PE	subdivision	Canada	46.4	-63.2
+NS	subdivision	Canada	45.0	-63.0
+
+# The USA's states, DC and Puerto Rico
+AK	subdivision	USA	64.0	-150.0
+ME	subdivision	USA	45.3	-69.2
+WA	subdivision	USA	47.4	-120.5
+ND	subdivision	USA	47.5	-100.5
+MT	subdivision	USA	47.0	-109.6
+MN	subdivision	USA	46.3	-94.3
+WI	subdivision	USA	44.6	-89.9
+SD	subdivision	USA	44.4	-100.2
+ID	subdivision	USA	44.4	-114.6
+MI	subdivision	USA	44.3	-85.4
+VT	subdivision	USA	44.0	-72.7
+New England	area	USA	44.0	-71.5
+OR	subdivision	USA	43.9	-120.6
+NH	subdivision	USA	43.7	-71.6
+WY	subdivision	USA	43.0	-107.5
+NY	subdivision	USA	42.9	-75.5
+MA	subdivision	USA	42.3	-71.8
+IA	subdivision	USA	42.1	-93.5
+RI	subdivision	USA	41.7	-71.5
+CT	subdivision	USA	41.6	-72.7
+NE	subdivision	USA	41.5	-99.8
+PA	subdivision	USA	40.9	-77.8
+OH	subdivision	USA	40.3	-82.8
+NJ	subdivision	USA	40.2	-74.7
+IL	subdivision	USA	40.0	-89.2
+IN	subdivision	USA	39.9	-86.3
+NV	subdivision	USA	39.3	-116.6
+UT	subdivision	USA	39.3	-111.7
+CO	subdivision	USA	39.0	-105.5
+MD	subdivision	USA	39.0	-76.8
+DE	subdivision	USA	39.0	-75.5
+DC	subdivision	USA	38.9	-77.0
+WV	subdivision	USA	38.6	-80.6
+KS	subdivision	USA	38.5	-98.4
+MO	subdivision	USA	38.4	-92.5
+VA	subdivision	USA	37.5	-78.8
+KY	subdivision	USA	37.5	-85.3
+CA	subdivision	USA	37.2	-119.5
+TN	subdivision	USA	35.9	-86.4
+OK	subdivision	USA	35.6	-97.5
+NC	subdivision	USA	35.5	-79.4
+AR	subdivision	USA	34.9	-92.4
+NM	subdivision	USA	34.4	-106.1
+AZ	subdivision	USA	34.3	-111.7
+SC	subdivision	USA	33.9	-80.9
+AL	subdivision	USA	32.8	-86.8
+GA	subdivision	USA	32.7	-83.4
+MS	subdivision	USA	32.7	-89.7
+TX	subdivision	USA	31.5	-99.3
+LA	subdivision	USA	31.0	-92.0
+FL	subdivision	USA	28.6	-82.4
+HI	subdivision	USA	20.3	-156.4
+PR	subdivision	USA	18.2	-66.5
+
+# South America
+Venezuela	country	South America	7.0	-66.0
+Guyana	country	South America	5.0	-59.0
+Colombia	country	South America	4.6	-74.1
+Suriname	country	South America	4.0	-56.0
+French Guiana	country	South America	4.0	-53.0
+Ecuador	country	South America	-1.8	-78.2
+Peru	country	South America	-9.2	-75.0
+Brazil	country	South America	-10.3	-53.1
+Bolivia	country	South America	-16.3	-63.6
+Paraguay	country	South America	-23.4	-58.4
+Uruguay	country	South America	-32.5	-55.8
+Chile	country	South America	-35.7	-71.5
+Argentina	country	South America	-38.4	-63.6
+Falkland Islands	country	South America	-51.8	-59.5
+
+# Europe. England, Scotland, Wales and Northern Ireland are keys of their own,
+# as genealogy treats them; United Kingdom is for when only that is known.
+Iceland	country	Europe	65.0	-18.6
+Ireland	country	Europe	53.4	-8.2
+Portugal	country	Europe	39.6	-8.0
+Faroe Islands	country	Europe	62.0	-6.9
+Northern Ireland	country	Europe	54.6	-6.7
+Isle of Man	country	Europe	54.2	-4.5
+Scotland	country	Europe	56.8	-4.2
+Wales	country	Europe	52.3	-3.7
+Spain	country	Europe	40.2	-3.6
+Guernsey	country	Europe	49.5	-2.6
+United Kingdom	country	Europe	54.0	-2.5
+Jersey	country	Europe	49.2	-2.1
+England	country	Europe	52.6	-1.5
+Andorra	country	Europe	42.5	1.6
+France	country	Europe	46.6	2.4
+Belgium	country	Europe	50.6	4.6
+Netherlands	country	Europe	52.2	5.5
+Luxembourg	country	Europe	49.8	6.1
+Monaco	country	Europe	43.7	7.4
+Switzerland	country	Europe	46.8	8.2
+Liechtenstein	country	Europe	47.2	9.6
+Denmark	country	Europe	56.0	10.0
+Germany	country	Europe	51.1	10.4
+Norway	country	Europe	62.0	10.5
+Vatican City	country	Europe	41.9	12.4
+San Marino	country	Europe	43.9	12.5
+Italy	country	Europe	42.8	12.6
+Austria	country	Europe	47.6	14.1
+Malta	country	Europe	35.9	14.4
+Slovenia	country	Europe	46.1	14.8
+Croatia	country	Europe	45.1	15.2
+Czech Republic	country	Europe	49.8	15.5
+Sweden	country	Europe	62.0	16.0
+Bosnia and Herzegovina	country	Europe	44.2	17.8
+Montenegro	country	Europe	42.7	19.3
+Poland	country	Europe	52.1	19.4
+Hungary	country	Europe	47.2	19.5
+Slovakia	country	Europe	48.7	19.7
+Albania	country	Europe	41.2	20.2
+Serbia	country	Europe	44.0	20.9
+Kosovo	country	Europe	42.6	20.9
+North Macedonia	country	Europe	41.6	21.7
+Greece	country	Europe	39.1	22.0
+Lithuania	country	Europe	55.2	23.9
+Latvia	country	Europe	56.9	24.6
+Estonia	country	Europe	58.6	25.0
+Romania	country	Europe	45.9	25.0
+Bulgaria	country	Europe	42.7	25.5
+Finland	country	Europe	64.0	26.0
+Belarus	country	Europe	53.7	28.0
+Moldova	country	Europe	47.4	28.4
+Ukraine	country	Europe	48.4	31.2
+Cyprus	country	Europe	35.1	33.4
+Russia	country	Europe	61.5	100.0
+
+# Africa
+Tunisia	country	Africa	34.0	9.5
+Morocco	country	Africa	31.8	-7.1
+Algeria	country	Africa	28.0	1.7
+Egypt	country	Africa	26.8	30.8
+Libya	country	Africa	26.3	17.2
+Western Sahara	country	Africa	24.2	-12.9
+Mauritania	country	Africa	21.0	-10.9
+Mali	country	Africa	17.6	-4.0
+Niger	country	Africa	17.6	8.1
+Cape Verde	country	Africa	16.0	-24.0
+Sudan	country	Africa	15.6	30.2
+Chad	country	Africa	15.5	18.7
+Eritrea	country	Africa	15.2	39.8
+Senegal	country	Africa	14.5	-14.5
+Gambia	country	Africa	13.4	-15.3
+Burkina Faso	country	Africa	12.2	-1.6
+Guinea-Bissau	country	Africa	11.8	-15.2
+Djibouti	country	Africa	11.8	42.6
+Guinea	country	Africa	9.9	-9.7
+Benin	country	Africa	9.3	2.3
+Nigeria	country	Africa	9.1	8.7
+Ethiopia	country	Africa	9.1	40.5
+Togo	country	Africa	8.6	0.8
+Sierra Leone	country	Africa	8.5	-11.8
+Ghana	country	Africa	7.9	-1.0
+Ivory Coast	country	Africa	7.5	-5.5
+Cameroon	country	Africa	7.4	12.4
+South Sudan	country	Africa	7.0	30.0
+Central African Republic	country	Africa	6.6	20.9
+Liberia	country	Africa	6.4	-9.4
+Somalia	country	Africa	5.2	46.2
+Equatorial Guinea	country	Africa	1.6	10.3
+Uganda	country	Africa	1.4	32.3
+São Tomé and Príncipe	country	Africa	0.2	6.6
+Kenya	country	Africa	0.0	37.9
+Republic of the Congo	country	Africa	-0.2	15.8
+Gabon	country	Africa	-0.8	11.6
+Rwanda	country	Africa	-1.9	29.9
+Burundi	country	Africa	-3.4	29.9
+Democratic Republic of the Congo	country	Africa	-4.0	21.8
+Seychelles	country	Africa	-4.7	55.5
+Tanzania	country	Africa	-6.4	34.9
+Angola	country	Africa	-11.2	17.9
+Comoros	country	Africa	-11.9	43.9
+Zambia	country	Africa	-13.1	27.8
+Malawi	country	Africa	-13.3	34.3
+Saint Helena	country	Africa	-16.0	-5.7
+Mozambique	country	Africa	-18.7	35.5
+Madagascar	country	Africa	-18.8	46.9
+Zimbabwe	country	Africa	-19.0	29.2
+Mauritius	country	Africa	-20.3	57.6
+Botswana	country	Africa	-22.3	24.7
+Namibia	country	Africa	-22.6	18.5
+Eswatini	country	Africa	-26.5	31.5
+Lesotho	country	Africa	-29.6	28.2
+South Africa	country	Africa	-30.6	22.9
+
+# Asia. The country Georgia is keyed "Georgia (country)" so a tag meant for
+# the state (GA) can't pass by mistake.
+Israel	country	Asia	31.0	34.9
+Turkey	country	Asia	39.0	35.2
+Palestine	country	Asia	31.9	35.2
+Lebanon	country	Asia	33.9	35.9
+Jordan	country	Asia	30.6	36.2
+Syria	country	Asia	34.8	39.0
+Georgia (country)	country	Asia	42.3	43.4
+Iraq	country	Asia	33.2	43.7
+Armenia	country	Asia	40.1	45.0
+Saudi Arabia	country	Asia	23.9	45.1
+Kuwait	country	Asia	29.3	47.5
+Azerbaijan	country	Asia	40.1	47.6
+Yemen	country	Asia	15.6	48.5
+Bahrain	country	Asia	26.0	50.6
+Qatar	country	Asia	25.4	51.2
+Iran	country	Asia	32.4	53.7
+United Arab Emirates	country	Asia	23.4	53.8
+Oman	country	Asia	21.5	55.9
+Turkmenistan	country	Asia	39.0	59.6
+Uzbekistan	country	Asia	41.4	64.6
+Kazakhstan	country	Asia	48.0	66.9
+Afghanistan	country	Asia	33.9	67.7
+Pakistan	country	Asia	30.4	69.3
+Tajikistan	country	Asia	38.9	71.3
+Maldives	country	Asia	3.2	73.2
+Kyrgyzstan	country	Asia	41.2	74.8
+India	country	Asia	20.6	79.0
+Sri Lanka	country	Asia	7.9	80.8
+Nepal	country	Asia	28.4	84.1
+Bhutan	country	Asia	27.5	90.4
+Bangladesh	country	Asia	23.7	90.4
+Myanmar	country	Asia	21.9	96.0
+Thailand	country	Asia	15.9	101.0
+Malaysia	country	Asia	4.2	102.0
+Laos	country	Asia	19.9	102.5
+Mongolia	country	Asia	46.9	103.8
+Singapore	country	Asia	1.4	103.8
+China	country	Asia	35.9	104.2
+Cambodia	country	Asia	12.6	105.0
+Vietnam	country	Asia	14.1	108.3
+Macau	country	Asia	22.2	113.6
+Indonesia	country	Asia	-0.8	113.9
+Hong Kong	country	Asia	22.3	114.2
+Brunei	country	Asia	4.5	114.7
+Taiwan	country	Asia	23.7	121.0
+Philippines	country	Asia	12.9	121.8
+East Timor	country	Asia	-8.9	125.7
+North Korea	country	Asia	40.3	127.5
+South Korea	country	Asia	35.9	127.8
+Japan	country	Asia	36.2	138.3
+
+# Oceania
+Australia	country	Oceania	-25.3	133.8
+Palau	country	Oceania	7.5	134.6
+Papua New Guinea	country	Oceania	-6.3	144.0
+Micronesia	country	Oceania	7.4	150.6
+Solomon Islands	country	Oceania	-9.6	160.2
+New Caledonia	country	Oceania	-20.9	165.6
+Nauru	country	Oceania	-0.5	166.9
+Vanuatu	country	Oceania	-15.4	167.0
+Marshall Islands	country	Oceania	7.1	171.2
+Kiribati	country	Oceania	1.9	173.0
+New Zealand	country	Oceania	-40.9	174.9
+Tuvalu	country	Oceania	-7.1	177.6
+Fiji	country	Oceania	-17.7	178.1
+Samoa	country	Oceania	-13.8	187.9
+Tonga	country	Oceania	-21.2	184.8

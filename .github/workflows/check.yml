@@ -1,0 +1,28 @@
+name: check
+
+# A new user's first hour on Linux, on the oldest Python the toolkit supports and
+# the newest: .github/smoke-test.sh.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.x"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the site's requirements
+        run: python -m pip install -r site/requirements.txt
+      - name: Smoke test
+        run: GENEALOGY_PY="$(command -v python)" bash .github/smoke-test.sh

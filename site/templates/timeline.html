@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec %}
+{% from "_icons.html" import icon %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Timeline — {{ site_title }}{% endblock %}
+
+{# ── One view (events or people): centuries → decades → entries. Entries are
+     standardized person rows prefixed with the date column and (in the events
+     view) a born/died pill; the tl-event classes stay on the row for
+     timeline.js's filters and the tl-hidden CSS. #}
+{% macro tl_view(centuries, view) %}
+<div class="tl-view tl-view-{{ view }}" data-view="{{ view }}"{% if view != 'events' %} hidden{% endif %}>
+  {% for c in centuries %}
+  <details class="tl-century" data-century="{{ c.start }}" open>
+    <summary class="tl-century-head names-group-head"><span class="ng-label">{{ c.label }}</span> <span class="tl-century-count">{{ c.count }}</span></summary>
+    <div class="tl-century-body">
+      {% for dec in c.decades %}
+      <section class="tl-decade-grp" data-decade="{{ dec.start }}">
+        <h3 class="tl-decade">{{ dec.label }}</h3>
+        <div class="tl-decade-body">
+        <ul class="tl-events">
+          {% for e in dec.entries %}
+          {% call person_row(e, extra_class='tl-event tl-event-' ~ e.kind,
+                             show_dates=(e.kind != 'person'),
+                             attrs={'century': c.start, 'kind': e.kind}) %}
+            <span class="tl-date"><span class="tl-yr">{{ e.year_label }}</span>{% if e.md_label %} <span class="tl-md">{{ e.md_label }}</span>{% endif %}</span>
+            {% if e.kind != 'person' %}<span class="tl-kind tl-kind-{{ e.kind }}">{{ 'born' if e.kind == 'born' else 'died' }}</span>{% endif %}
+          {% endcall %}
+          {% endfor %}
+        </ul>
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<style>
+  /* Generated branch swatch colors (vault.get_branch_colors) — light + dark. */
+  .timeline-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %}
+  }
+  [data-theme="dark"] .timeline-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %}
+  }
+  {% for b in branches %}
+  .timeline-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="timeline-page explore-page panel-host-content" id="timeline-page">
+  <h1 class="page-title">
+    {{ icon('timeline') }}
+    Timeline
+  </h1>
+  <p class="page-intro">
+    The family across the years, every birth and death we can pin to a year,
+    grouped by century and decade. Approximate years (marked <em>c.</em>) are
+    placed by their best estimate, so even rough dates take their place in the
+    sequence and immigrations show up as the region tags shift.
+  </p>
+  {% if timeline.undated_count %}
+  <p class="tl-undated">{{ timeline.undated_count }}
+    {{ 'person has' if timeline.undated_count == 1 else 'people have' }} no known year and
+    {{ 'is' if timeline.undated_count == 1 else 'are' }} not shown here.</p>
+  {% endif %}
+
+  {# Frozen toolbar: the control row and the century quick-filter stay pinned as
+     the list scrolls beneath them. #}
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="tl-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+
+      <div class="tl-viewtoggle" role="group" aria-label="View mode">
+        <button type="button" class="tl-view-btn active" data-view="events" aria-pressed="true">Events</button>
+        <button type="button" class="tl-view-btn" data-view="people" aria-pressed="false">By person</button>
+      </div>
+
+      <button type="button" class="tl-hist-toggle active" id="tl-hist-toggle" aria-pressed="true"
+              title="Show world events beside the family">World history</button>
+
+      {# Event-type filter (births / deaths) — reuses the Days page dropdown styling.
+         Only meaningful in the Events view; the script hides it in By-person view. #}
+      <div class="cal-typefilter" id="tl-typefilter">
+        <button type="button" class="cal-typefilter-btn" aria-haspopup="true" aria-expanded="false">
+          <span class="cal-typefilter-label">All events</span>
+          {% include "_caret.html" %}
+        </button>
+        <div class="cal-typefilter-panel hidden" role="menu">
+          <button type="button" class="cal-type-opt active" data-type="all" role="menuitemradio" aria-checked="true">All events</button>
+          <button type="button" class="cal-type-opt" data-type="born" role="menuitemradio" aria-checked="false">Births</button>
+          <button type="button" class="cal-type-opt" data-type="died" role="menuitemradio" aria-checked="false">Deaths</button>
+        </div>
+      </div>
+
+
+      {{ ec(target='.tl-view:not([hidden]) .tl-century:not(.tl-hidden)') }}
+    </div>
+
+    {# Century quick-filter: show only the chosen century ("All" = every century). #}
+    <nav class="tl-centfilter" id="tl-centfilter" aria-label="Filter by century">
+      <button type="button" class="tl-cent-pill active" data-century="all">All</button>
+      {% for c in timeline.events %}
+      <button type="button" class="tl-cent-pill" data-century="{{ c.start }}">{{ c.label }}</button>
+      {% endfor %}
+    </nav>
+  </div>
+  <p class="explore-summary" id="tl-summary">
+    {{ timeline.total }} events
+    ({{ timeline.born_count }} birth{{ '' if timeline.born_count == 1 else 's' }},
+    {{ timeline.died_count }} death{{ '' if timeline.died_count == 1 else 's' }})
+    across {{ timeline.events | length }} centur{{ 'y' if timeline.events | length == 1 else 'ies' }}.
+  </p>
+
+  <p class="tl-hist-legend" id="tl-hist-legend">World history, for the places on screen:
+    <span class="tl-lane-politics">politics and war</span>
+    <span class="tl-lane-migration">migration</span>
+    <span class="tl-lane-records">records</span>
+    <span class="tl-lane-life">daily life</span></p>
+
+  {{ tl_view(timeline.events, 'events') }}
+  {{ tl_view(timeline.people, 'people') }}
+  {# World-history events; timeline.js places them beside the decades. #}
+  <script type="application/json" id="tl-history-data">{{ timeline.history | tojson }}</script>
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/timeline.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#timeline-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#tl-search' });</script>
+{% endblock %}

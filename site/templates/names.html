@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec %}
+{% from "_icons.html" import icon %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Names — {{ site_title }}{% endblock %}
+
+{# ── One bearer row inside an expanded name card: a standardized person row
+     tagged with how they carried the name (first / middle / nickname). The
+     name-bearer class stays on the row for names.js and the seen-link CSS. #}
+{% macro bearer_li(br, people) %}
+  {{ person_row(people[br.slug], extra_class='name-bearer',
+                suffix=('middle' if br.use == 'middle' else ('nickname' if br.use == 'nick' else '')),
+                attrs={'use': br.use}) }}
+{% endmacro %}
+
+{# ── One name: a collapsed row that expands in place to its bearers + links ── #}
+{% macro namecard(e, people, branches, kind) %}
+  <details class="name-card" data-key="{{ e.key }}" data-display="{{ e.display | lower }}"
+           data-letter="{{ e.key[0] | upper }}" data-origin="{{ e.origin }}">
+    <summary class="name-row">
+      <span class="name-title">{{ e.display }}</span>
+      <span class="name-bars">
+        {% for b in branches %}<span class="name-bar" data-branch="{{ b }}" title="{{ b }}"></span>{% endfor %}
+      </span>
+      <span class="name-count"></span>
+      {% if e.origins[0] != 'Unplaced' %}
+      <span class="name-origins">
+        {% for o in e.origins %}
+        <span class="region-badge"{% if o != 'USA' %} style="{{ o | region_badge_style }}"{% endif %}>{{ o }}</span>
+        {% endfor %}
+      </span>
+      {% endif %}
+    </summary>
+    <div class="name-detail">
+      <ul class="name-bearers">
+        {% for br in e.bearers %}{{ bearer_li(br, people) }}{% endfor %}
+      </ul>
+      {% if kind == 'surname' and e.as_given %}
+      <p class="asgiven-note">Also borne as a given or middle name:</p>
+      <ul class="name-bearers name-bearers-asgiven">
+        {% for br in e.given_bearers %}{{ bearer_li(br, people) }}{% endfor %}
+      </ul>
+      {% endif %}
+      {% if kind == 'given' and e.is_surname_too %}
+      <p class="asgiven-note">Also a family surname —
+        <button type="button" class="surname-jump" data-target="{{ e.key }}">
+          {{ e.surname_count }} bearer{{ '' if e.surname_count == 1 else 's' }} in Surnames &rarr;
+        </button>
+      </p>
+      {% endif %}
+      <div class="name-extlinks">
+        {% if kind == 'surname' %}
+        <a href="https://surnames.behindthename.com/names/search.php?terms={{ e.display | urlencode }}" target="_blank" rel="noopener">Behind the Name</a>
+        <a href="https://www.google.com/search?q=%22{{ e.display | urlencode }}%22+surname+origin+meaning" target="_blank" rel="noopener">Google</a>
+        {% else %}
+        <a href="https://www.behindthename.com/names/search.php?terms={{ e.display | urlencode }}" target="_blank" rel="noopener">Behind the Name</a>
+        <a href="https://www.google.com/search?q=%22{{ e.display | urlencode }}%22+{{ 'male' if e.tab == 'M' else 'female' }}+first+name" target="_blank" rel="noopener">Google</a>
+        <a href="https://nameberry.com/search?q={{ e.display | urlencode }}" target="_blank" rel="noopener">Nameberry</a>
+        {% endif %}
+      </div>
+    </div>
+  </details>
+{% endmacro %}
+
+{# ── A tab pane's two group containers: A–Z (populated) and Origin (empty,
+     cards are re-parented into it by names.js when the group switch flips) ── #}
+{% macro grouped_cards(entries, people, branches, kind, origin_order) %}
+  <div class="names-groups" data-group="alpha">
+    {% for letter, items in entries | groupby('letter') %}
+    <section class="names-group" data-letter="{{ letter }}">
+      <h3 class="names-group-head"><span class="ng-label">{{ letter }}</span>
+        {{ ec(scope='self-group') }}</h3>
+      <div class="names-cards">
+        {% for e in items %}{{ namecard(e, people, branches, kind) }}{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  <div class="names-groups hidden" data-group="origin">
+    {% for o in origin_order %}
+    <section class="names-group" data-origin-group="{{ o }}">
+      <h3 class="names-group-head">
+        <span class="ng-label">{% if o not in ('USA', 'Unplaced') %}<span class="region-badge" style="{{ o | region_badge_style }}">{{ o }}</span>{% else %}{{ o }}{% endif %}</span>
+        {{ ec(scope='self-group') }}
+      </h3>
+      <div class="names-cards"></div>
+    </section>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<style>
+  /* Generated branch bar colors (vault.get_branch_colors) — light + dark. */
+  .names-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %}
+  }
+  [data-theme="dark"] .names-page {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %}
+  }
+  {% for b in branches %}
+  .names-page .name-bar[data-branch="{{ b }}"],
+  .names-page .fname-swatch[data-branch="{{ b }}"],
+  .names-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="names-page explore-page panel-host-content" id="names-page">
+  <h1 class="page-title">
+    {{ icon('names') }}
+    Names
+  </h1>
+
+  {# Branch color key — items hide as branches are filtered out (see names.js). #}
+  <div class="names-key" id="names-key">
+    {% for b in branches %}
+    <span class="names-key-item" data-branch="{{ b }}">
+      <span class="fname-swatch" data-branch="{{ b }}" aria-hidden="true"></span>{{ b }}
+    </span>
+    {% endfor %}
+  </div>
+
+  <div class="names-tabs" role="tablist">
+    <button type="button" class="names-tab active" data-tab="M" role="tab">Male names</button>
+    <button type="button" class="names-tab" data-tab="F" role="tab">Female names</button>
+    <button type="button" class="names-tab" data-tab="S" role="tab">Surnames</button>
+  </div>
+  {# Compact equivalent shown in place of the tabs on very narrow screens (see
+     .names-tab-select media query); kept in sync with the tabs by names.js. #}
+  <select class="names-tab-select" aria-label="Name category">
+    <option value="M">Male names</option>
+    <option value="F">Female names</option>
+    <option value="S">Surnames</option>
+  </select>
+
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="names-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+      <div class="names-groupby" role="group" aria-label="Group names by">
+        <button type="button" class="groupby-btn active" data-groupby="alpha">A–Z</button>
+        <button type="button" class="groupby-btn" data-groupby="origin">Origin</button>
+      </div>
+      {{ ec() }}
+    </div>
+    {# Letter jump bar (like the Days month picker); names.js fills it from the
+       active pane's A–Z sections and hides it in the by-origin view. #}
+    <nav class="names-jump" id="names-jump" aria-label="Jump to letter"></nav>
+  </div>
+  <div class="explore-summary" id="names-summary"></div>
+
+  <section class="names-pane" data-tab="M">
+    {{ grouped_cards(names.given | selectattr('tab', 'equalto', 'M') | list,
+                     names.people, branches, 'given', names.origin_order) }}
+  </section>
+
+  <section class="names-pane hidden" data-tab="F">
+    {{ grouped_cards(names.given | selectattr('tab', 'equalto', 'F') | list,
+                     names.people, branches, 'given', names.origin_order) }}
+  </section>
+
+  <section class="names-pane hidden" data-tab="S">
+    {% set hiding = names.surnames | selectattr('as_given') | list %}
+    {% if hiding %}
+    <div class="names-subsection">
+      <h2>Hiding in the surnames</h2>
+      <p>Family surnames that someone also carried as a given or middle name —
+        the old tradition of preserving a mother's maiden name. Click one to
+        jump to it.</p>
+      <div class="asgiven-chips">
+        {% for s in hiding %}
+        <button type="button" class="asgiven-chip" data-target="{{ s.key }}">{{ s.display }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {{ grouped_cards(names.surnames, names.people, branches, 'surname', names.origin_order) }}
+  </section>
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/bars.js?v={{ asset_v }}"></script>
+<script src="/static/names.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#names-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#names-search' });</script>
+{% endblock %}

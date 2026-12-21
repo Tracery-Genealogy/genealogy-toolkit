@@ -1,0 +1,906 @@
+# World-history context for the tree site: the Timeline page's history column
+# and the "In their lifetime" list on each person. Generic history, the same for
+# every family; nothing here is about one family.
+#
+# Each [[event]]:
+#   year    first year (the one it is filed under)
+#   end     last year, for a span (optional)
+#   title   short, sentence case, no final period
+#   note    one line on why it matters to a family historian (optional)
+#   lane    politics | migration | records | life
+#   places  region keys (places.tsv) or groups from regions.REGION_GROUPS
+#           (a continent such as "Europe", "USA", "Canada", "New England",
+#           "Scandinavia", "British Isles"), or "World" for everyone. An
+#           event shows for a person whose region chain touches any of
+#           them. Tag only lands that existed and were affected at the
+#           time: before 1776 that means the colonies, not "USA".
+#   source  one URL that backs the year, title and note: Wikipedia for most,
+#           the FamilySearch Research Wiki for records where it has a good page
+#   weight  1 to 3: how much it matters; the busiest decades keep the heaviest
+#
+# vault.load_history() checks every place against the taxonomy at load time.
+
+# ── Before 1700 ──────────────────────────────────────────────────────────────
+
+[[event]]
+year = 1517
+title = "The Reformation begins"
+note = "Splits Europe into Protestant and Catholic lands, and their church books"
+lane = "life"
+places = ["Europe"]
+source = "https://en.wikipedia.org/wiki/Reformation"
+weight = 2
+
+[[event]]
+year = 1538
+title = "English parishes must keep registers"
+note = "Baptisms, marriages and burials; most English research starts here"
+lane = "records"
+places = ["England", "Wales"]
+source = "https://www.familysearch.org/en/wiki/England_Church_Records"
+weight = 2
+
+[[event]]
+year = 1539
+title = "France orders baptism registers"
+note = "Parish priests must record baptisms, so a birth date can be proved"
+lane = "records"
+places = ["France"]
+source = "https://en.wikipedia.org/wiki/Ordinance_of_Villers-Cotter%C3%AAts"
+weight = 1
+
+[[event]]
+year = 1563
+title = "Catholic parishes must keep registers"
+note = "The Council of Trent orders baptism and marriage books"
+lane = "records"
+places = ["France", "Italy", "Spain", "Portugal", "Belgium", "Austria", "Poland"]
+source = "https://history.hanover.edu/texts/trent/ct24.html"
+weight = 2
+
+[[event]]
+year = 1582
+title = "Catholic lands adopt the Gregorian calendar"
+note = "Ten days are skipped; Protestant Germany, Denmark and Norway wait until 1700"
+lane = "records"
+places = ["Italy", "Spain", "Portugal", "Poland", "France", "Belgium"]
+source = "https://en.wikipedia.org/wiki/Adoption_of_the_Gregorian_calendar"
+weight = 2
+
+[[event]]
+year = 1607
+title = "Jamestown founded"
+note = "The first lasting English colony in America"
+lane = "migration"
+places = ["VA"]
+source = "https://en.wikipedia.org/wiki/Jamestown"
+weight = 2
+
+[[event]]
+year = 1614
+title = "Catholic parishes add burial registers"
+note = "The Roman Ritual adds burials to the baptism and marriage books"
+lane = "records"
+places = ["France", "Italy", "Spain", "Portugal", "Belgium", "Austria", "Poland"]
+source = "https://en.wikipedia.org/wiki/Parish_register"
+weight = 1
+
+[[event]]
+year = 1618
+end = 1648
+title = "Thirty Years' War"
+note = "German lands lose a large share of their people to war, plague and famine"
+lane = "politics"
+places = ["Germany", "Czech Republic", "Austria", "France", "Sweden", "Denmark", "Netherlands"]
+source = "https://en.wikipedia.org/wiki/Thirty_Years%27_War"
+weight = 3
+
+[[event]]
+year = 1619
+title = "First captive Africans brought to Virginia"
+note = "About twenty, taken from a Portuguese ship, are traded for food at Point Comfort"
+lane = "life"
+places = ["VA"]
+source = "https://en.wikipedia.org/wiki/Slavery_in_the_colonial_history_of_the_United_States"
+weight = 2
+
+[[event]]
+year = 1620
+title = "Plymouth Colony founded"
+note = "The Mayflower passengers land on Cape Cod Bay"
+lane = "migration"
+places = ["MA"]
+source = "https://en.wikipedia.org/wiki/Plymouth_Colony"
+weight = 2
+
+[[event]]
+year = 1630
+end = 1640
+title = "The Great Migration to New England"
+note = "About 20,000 English Puritans cross in a decade"
+lane = "migration"
+places = ["New England", "England"]
+source = "https://en.wikipedia.org/wiki/Puritan_migration_to_New_England_(1620%E2%80%931640)"
+weight = 3
+
+[[event]]
+year = 1636
+title = "Hartford and Providence founded"
+note = "Thomas Hooker leads his congregation to Hartford; Roger Williams founds Providence"
+lane = "migration"
+places = ["CT", "RI"]
+source = "https://en.wikipedia.org/wiki/Thomas_Hooker"
+weight = 1
+
+[[event]]
+year = 1639
+title = "Massachusetts orders town vital records"
+note = "Births, marriages and deaths must now be recorded in each town"
+lane = "records"
+places = ["MA"]
+source = "https://www.milbank.org/wp-content/uploads/mq/volume-36/issue-01/36-1-Birth-and-Death-Registration-in-Massachusetts.pdf"
+weight = 2
+
+[[event]]
+year = 1642
+end = 1651
+title = "English Civil War"
+lane = "politics"
+places = ["British Isles"]
+source = "https://en.wikipedia.org/wiki/English_Civil_War"
+weight = 2
+
+[[event]]
+year = 1645
+title = "Denmark orders parish registers"
+note = "Christian IV tells ministers to record births, marriages and deaths"
+lane = "records"
+places = ["Denmark"]
+source = "https://www.familysearch.org/en/wiki/Denmark_Church_Records"
+weight = 1
+
+[[event]]
+year = 1664
+title = "New Netherland becomes New York"
+note = "The English take the Dutch colony; the Dutch hold it again briefly in 1673"
+lane = "politics"
+places = ["NY", "NJ", "DE", "Netherlands"]
+source = "https://en.wikipedia.org/wiki/New_Netherland"
+weight = 2
+
+[[event]]
+year = 1665
+end = 1666
+title = "Great Plague of London"
+lane = "life"
+places = ["England"]
+source = "https://en.wikipedia.org/wiki/Great_Plague_of_London"
+weight = 1
+
+[[event]]
+year = 1675
+end = 1678
+title = "King Philip's War"
+note = "The deadliest war of colonial New England"
+lane = "politics"
+places = ["New England"]
+source = "https://en.wikipedia.org/wiki/King_Philip%27s_War"
+weight = 2
+
+[[event]]
+year = 1681
+title = "William Penn founds Pennsylvania"
+note = "Penn arrives in 1682; religious freedom draws Quakers, then German sects"
+lane = "migration"
+places = ["PA", "England"]
+source = "https://en.wikipedia.org/wiki/Province_of_Pennsylvania"
+weight = 3
+
+[[event]]
+year = 1683
+title = "Germantown founded"
+note = "Mennonite and Quaker families from Krefeld, most of them Dutch, start the town"
+lane = "migration"
+places = ["PA", "Germany", "Netherlands"]
+source = "https://en.wikipedia.org/wiki/Germantown,_Philadelphia"
+weight = 1
+
+[[event]]
+year = 1685
+title = "France outlaws Protestantism"
+note = "The Huguenots flee to Germany, the Netherlands, England and America"
+lane = "migration"
+places = ["France"]
+source = "https://en.wikipedia.org/wiki/Edict_of_Fontainebleau"
+weight = 2
+
+[[event]]
+year = 1686
+title = "Swedish church law requires parish registers"
+note = "Sweden's household examination rolls grow out of it"
+lane = "records"
+places = ["Sweden", "Finland"]
+source = "https://www.familysearch.org/en/wiki/Sweden_Church_Records"
+weight = 2
+
+[[event]]
+year = 1692
+end = 1693
+title = "Salem witch trials"
+lane = "life"
+places = ["MA"]
+source = "https://en.wikipedia.org/wiki/Salem_witch_trials"
+weight = 1
+
+# ── 1700s ────────────────────────────────────────────────────────────────────
+
+[[event]]
+year = 1709
+title = "The Palatine exodus"
+note = "Thousands from the Rhineland reach London, and about 2,800 go on to New York"
+lane = "migration"
+places = ["Germany", "England", "NY"]
+source = "https://en.wikipedia.org/wiki/Palatines"
+weight = 3
+
+[[event]]
+year = 1717
+title = "Ulster Scots emigration begins in earnest"
+note = "Waves of Presbyterian families from Ulster settle the Pennsylvania frontier"
+lane = "migration"
+places = ["Ireland", "PA"]
+source = "https://en.wikipedia.org/wiki/Scotch-Irish_Americans"
+weight = 2
+
+[[event]]
+year = 1727
+title = "Pennsylvania starts lists of German arrivals"
+note = "Captains list their passengers and the men sign oaths at Philadelphia"
+lane = "records"
+places = ["PA", "Germany", "Switzerland"]
+source = "https://www.pa.gov/agencies/phmc/pa-state-archives/research-online/research-guides/ships-passenger-lists.html"
+weight = 2
+
+[[event]]
+year = 1744
+end = 1775
+title = "Settlers pour down the Great Wagon Road"
+note = "From Pennsylvania into the Virginia and Carolina backcountry; war slows it from 1756 to 1763"
+lane = "migration"
+places = ["PA", "MD", "WV", "VA", "NC", "SC", "GA"]
+source = "https://en.wikipedia.org/wiki/Great_Wagon_Road"
+weight = 2
+
+[[event]]
+year = 1752
+title = "Britain and its colonies change calendars"
+note = "Why earlier dates can read two ways, like 10 Feb 1731/2"
+lane = "records"
+places = ["British Isles", "New England", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "WV", "NC", "SC", "GA"]
+source = "https://en.wikipedia.org/wiki/Calendar_(New_Style)_Act_1750"
+weight = 2
+
+[[event]]
+year = 1754
+end = 1763
+title = "French and Indian War"
+lane = "politics"
+places = ["New England", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "WV", "NC", "SC", "GA"]
+source = "https://en.wikipedia.org/wiki/French_and_Indian_War"
+weight = 2
+
+[[event]]
+year = 1756
+end = 1763
+title = "Seven Years' War"
+lane = "politics"
+places = ["Germany", "Austria", "Czech Republic", "Poland", "France", "England", "Russia", "Sweden", "Spain", "Portugal"]
+source = "https://en.wikipedia.org/wiki/Seven_Years%27_War"
+weight = 1
+
+[[event]]
+year = 1775
+title = "Wilderness Road opens through Cumberland Gap"
+lane = "migration"
+places = ["VA", "KY", "TN", "NC"]
+source = "https://en.wikipedia.org/wiki/Wilderness_Road"
+weight = 1
+
+[[event]]
+year = 1775
+end = 1783
+title = "American Revolution"
+lane = "politics"
+places = ["New England", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "WV", "KY", "NC", "TN", "SC", "GA", "England"]
+source = "https://en.wikipedia.org/wiki/American_Revolutionary_War"
+weight = 3
+
+[[event]]
+year = 1787
+title = "Northwest Ordinance opens the Ohio country"
+lane = "migration"
+places = ["OH", "IN", "IL", "MI", "WI", "MN"]
+source = "https://en.wikipedia.org/wiki/Northwest_Ordinance"
+weight = 1
+
+[[event]]
+year = 1789
+end = 1799
+title = "French Revolution"
+note = "Its armies carry it into the Low Countries, the Rhineland, Switzerland and Italy"
+lane = "politics"
+places = ["France", "Belgium", "Luxembourg", "Netherlands", "Germany", "Switzerland", "Italy"]
+source = "https://en.wikipedia.org/wiki/French_Revolution"
+weight = 2
+
+[[event]]
+year = 1790
+title = "First US census"
+note = "Names only the head of each household"
+lane = "records"
+places = ["New England", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "WV", "KY", "NC", "TN", "SC", "GA"]
+source = "https://www.familysearch.org/en/wiki/United_States_Census_1790"
+weight = 2
+
+[[event]]
+year = 1792
+title = "France starts civil registration"
+note = "The state, not the church, now records births, marriages and deaths; Belgium follows by 1796"
+lane = "records"
+places = ["France", "Belgium"]
+source = "https://en.wikipedia.org/wiki/Parish_register"
+weight = 2
+
+[[event]]
+year = 1795
+title = "Poland is partitioned away"
+note = "Its last lands go to Russia, Prussia and Austria"
+lane = "politics"
+places = ["Poland", "Belarus", "Ukraine"]
+source = "https://en.wikipedia.org/wiki/Third_Partition_of_Poland"
+weight = 2
+
+# ── 1800s ────────────────────────────────────────────────────────────────────
+
+[[event]]
+year = 1803
+title = "Louisiana Purchase"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Louisiana_Purchase"
+weight = 1
+
+[[event]]
+year = 1803
+end = 1815
+title = "Napoleonic Wars"
+lane = "politics"
+places = ["Europe"]
+source = "https://en.wikipedia.org/wiki/Napoleonic_Wars"
+weight = 2
+
+[[event]]
+year = 1806
+title = "The Holy Roman Empire ends"
+lane = "politics"
+places = ["Germany", "Austria", "Czech Republic"]
+source = "https://en.wikipedia.org/wiki/Dissolution_of_the_Holy_Roman_Empire"
+weight = 1
+
+[[event]]
+year = 1811
+title = "Civil registration reaches the Netherlands"
+note = "Limburg and parts of Zeeland had it from 1795"
+lane = "records"
+places = ["Netherlands"]
+source = "https://www.familysearch.org/en/wiki/Netherlands_Civil_Registration"
+weight = 2
+
+[[event]]
+year = 1812
+end = 1815
+title = "War of 1812"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/War_of_1812"
+weight = 1
+
+[[event]]
+year = 1814
+title = "Norway gets a constitution, then a union with Sweden"
+lane = "politics"
+places = ["Norway", "Sweden", "Denmark"]
+source = "https://en.wikipedia.org/wiki/Union_between_Sweden_and_Norway"
+weight = 1
+
+[[event]]
+year = 1816
+title = "The year without a summer"
+note = "A volcanic eruption cools the north and ruins harvests; Swiss and German emigration jumps"
+lane = "life"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/Year_Without_a_Summer"
+weight = 2
+
+[[event]]
+year = 1820
+title = "US ports start passenger lists"
+note = "Ship captains must hand a list of their passengers to customs"
+lane = "records"
+places = ["USA", "Europe"]
+source = "https://en.wikipedia.org/wiki/Steerage_Act_of_1819"
+weight = 2
+
+[[event]]
+year = 1825
+title = "Erie Canal opens"
+note = "A water route west from New York"
+lane = "life"
+places = ["NY", "New England", "OH", "MI"]
+source = "https://en.wikipedia.org/wiki/Erie_Canal"
+weight = 1
+
+[[event]]
+year = 1825
+title = "The first Norwegian emigrant ship"
+note = "The sloop Restauration sails for New York"
+lane = "migration"
+places = ["Norway"]
+source = "https://en.wikipedia.org/wiki/Restauration_(ship)"
+weight = 1
+
+[[event]]
+year = 1830
+title = "Indian Removal Act"
+note = "Leads to the forced removals of the Trail of Tears"
+lane = "politics"
+places = ["GA", "AL", "MS", "TN", "NC", "FL", "OK"]
+source = "https://en.wikipedia.org/wiki/Indian_Removal_Act"
+weight = 2
+
+[[event]]
+year = 1836
+title = "Texas wins independence from Mexico"
+lane = "politics"
+places = ["TX"]
+source = "https://en.wikipedia.org/wiki/Texas_Revolution"
+weight = 2
+
+[[event]]
+year = 1837
+title = "Civil registration starts in England and Wales"
+lane = "records"
+places = ["England", "Wales"]
+source = "https://www.familysearch.org/en/wiki/England_Civil_Registration"
+weight = 2
+
+[[event]]
+year = 1839
+title = "Photography announced"
+note = "Why few family portraits survive from before the 1840s"
+lane = "life"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/Daguerreotype"
+weight = 2
+
+[[event]]
+year = 1841
+title = "First British census to name everyone"
+lane = "records"
+places = ["England", "Wales", "Scotland"]
+source = "https://en.wikipedia.org/wiki/1841_United_Kingdom_census"
+weight = 2
+
+[[event]]
+year = 1845
+end = 1852
+title = "The Great Famine in Ireland"
+note = "About a million die and a million or more emigrate"
+lane = "migration"
+places = ["Ireland"]
+source = "https://en.wikipedia.org/wiki/Great_Famine_(Ireland)"
+weight = 3
+
+[[event]]
+year = 1845
+title = "Texas joins the United States"
+lane = "politics"
+places = ["TX"]
+source = "https://en.wikipedia.org/wiki/Texas_annexation"
+weight = 1
+
+[[event]]
+year = 1845
+title = "German settlers found New Braunfels"
+lane = "migration"
+places = ["TX", "Germany"]
+source = "https://en.wikipedia.org/wiki/New_Braunfels,_Texas"
+weight = 1
+
+[[event]]
+year = 1846
+title = "Swedish settlers found Bishop Hill"
+lane = "migration"
+places = ["IL", "Sweden"]
+source = "https://en.wikipedia.org/wiki/Bishop_Hill,_Illinois"
+weight = 1
+
+[[event]]
+year = 1847
+title = "Dutch Seceders settle Holland and Pella"
+lane = "migration"
+places = ["Netherlands", "MI", "IA"]
+source = "https://en.wikipedia.org/wiki/Holland,_Michigan"
+weight = 1
+
+[[event]]
+year = 1848
+end = 1849
+title = "Revolutions across Europe"
+note = "When they failed, many German liberals left for America"
+lane = "politics"
+places = ["Germany", "Austria", "France", "Italy", "Hungary", "Czech Republic"]
+source = "https://en.wikipedia.org/wiki/Revolutions_of_1848"
+weight = 3
+
+[[event]]
+year = 1848
+title = "Gold found in California"
+lane = "life"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/California_gold_rush"
+weight = 1
+
+[[event]]
+year = 1848
+title = "Switzerland becomes a federal state"
+lane = "politics"
+places = ["Switzerland"]
+source = "https://en.wikipedia.org/wiki/Federalism_in_Switzerland"
+weight = 1
+
+[[event]]
+year = 1850
+title = "US census names every free person"
+note = "The first to list each free person by name, with age and birthplace; the separate slave schedules give no names"
+lane = "records"
+places = ["USA"]
+source = "https://www.familysearch.org/en/wiki/United_States_Census_1850"
+weight = 3
+
+[[event]]
+year = 1855
+title = "Castle Garden opens"
+note = "New York's immigrant depot, before Ellis Island"
+lane = "migration"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Castle_Clinton"
+weight = 2
+
+[[event]]
+year = 1855
+title = "Civil registration starts in Scotland"
+lane = "records"
+places = ["Scotland"]
+source = "https://www.familysearch.org/en/wiki/Scotland_Statutory_Registers"
+weight = 1
+
+[[event]]
+year = 1861
+end = 1865
+title = "American Civil War"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/American_Civil_War"
+weight = 3
+
+[[event]]
+year = 1861
+title = "Italy unified"
+note = "Venice joins in 1866 and Rome in 1870"
+lane = "politics"
+places = ["Italy"]
+source = "https://en.wikipedia.org/wiki/Unification_of_Italy"
+weight = 2
+
+[[event]]
+year = 1861
+title = "Russia frees its serfs"
+lane = "politics"
+places = ["Russia", "Belarus", "Ukraine"]
+source = "https://en.wikipedia.org/wiki/Emancipation_reform_of_1861"
+weight = 2
+
+[[event]]
+year = 1862
+title = "Homestead Act"
+note = "Free land pulls families west"
+lane = "migration"
+places = ["USA", "Scandinavia", "Germany"]
+source = "https://en.wikipedia.org/wiki/Homestead_Acts"
+weight = 2
+
+[[event]]
+year = 1864
+title = "Denmark loses Schleswig and Holstein"
+lane = "politics"
+places = ["Denmark", "Germany"]
+source = "https://en.wikipedia.org/wiki/Second_Schleswig_War"
+weight = 1
+
+[[event]]
+year = 1864
+title = "Civil registration starts in Ireland"
+note = "Non-Catholic marriages were already registered from 1845"
+lane = "records"
+places = ["Ireland"]
+source = "https://www.familysearch.org/en/wiki/Ireland_Civil_Registration"
+weight = 2
+
+[[event]]
+year = 1865
+title = "Slavery abolished in the United States"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Thirteenth_Amendment_to_the_United_States_Constitution"
+weight = 3
+
+[[event]]
+year = 1866
+end = 1868
+title = "Famine years in Finland"
+note = "About one in twelve Finns die"
+lane = "life"
+places = ["Finland"]
+source = "https://en.wikipedia.org/wiki/Finnish_famine_of_1866%E2%80%931868"
+weight = 2
+
+[[event]]
+year = 1867
+end = 1869
+title = "Famine years in Sweden"
+note = "Failed harvests start the great Swedish emigration"
+lane = "migration"
+places = ["Sweden"]
+source = "https://en.wikipedia.org/wiki/Swedish_famine_of_1867%E2%80%931869"
+weight = 3
+
+[[event]]
+year = 1869
+title = "Transcontinental railroad finished"
+lane = "life"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/First_transcontinental_railroad"
+weight = 1
+
+[[event]]
+year = 1870
+title = "US census names every person"
+note = "The first since emancipation; the slave schedules before it gave no names"
+lane = "records"
+places = ["USA"]
+source = "https://www.familysearch.org/en/wiki/United_States_Census_1870"
+weight = 2
+
+[[event]]
+year = 1870
+end = 1871
+title = "Franco-Prussian War"
+note = "Alsace and part of Lorraine pass to Germany"
+lane = "politics"
+places = ["France", "Germany"]
+source = "https://en.wikipedia.org/wiki/Franco-Prussian_War"
+weight = 2
+
+[[event]]
+year = 1871
+title = "Germany unified"
+lane = "politics"
+places = ["Germany"]
+source = "https://en.wikipedia.org/wiki/Unification_of_Germany"
+weight = 2
+
+[[event]]
+year = 1874
+title = "Prussia starts civil registration"
+note = "The rest of the German Empire follows in 1876; lands west of the Rhine had it from 1798"
+lane = "records"
+places = ["Germany"]
+source = "https://www.familysearch.org/en/wiki/Germany_Civil_Registration"
+weight = 2
+
+[[event]]
+year = 1876
+title = "Civil registration starts in Switzerland"
+lane = "records"
+places = ["Switzerland"]
+source = "https://www.familysearch.org/en/wiki/Switzerland_Civil_Registration"
+weight = 1
+
+[[event]]
+year = 1880
+title = "US census records relationships"
+note = "The first to say how each person is related to the head of household"
+lane = "records"
+places = ["USA"]
+source = "https://www.familysearch.org/en/wiki/United_States_Census_1880"
+weight = 2
+
+[[event]]
+year = 1880
+title = "Mass emigration from southern Italy begins"
+lane = "migration"
+places = ["Italy"]
+source = "https://en.wikipedia.org/wiki/Italian_diaspora"
+weight = 2
+
+[[event]]
+year = 1881
+end = 1884
+title = "Pogroms in the Russian Empire"
+note = "Jewish emigration to America surges until 1914"
+lane = "migration"
+places = ["Russia", "Belarus", "Ukraine", "Poland"]
+source = "https://en.wikipedia.org/wiki/Pogroms_in_the_Russian_Empire"
+weight = 3
+
+[[event]]
+year = 1882
+title = "German emigration peaks"
+note = "About 250,000 reach America in one year"
+lane = "migration"
+places = ["Germany"]
+source = "https://library.indianapolis.iu.edu/static/collections/kade/adams/chap1.html"
+weight = 2
+
+[[event]]
+year = 1882
+title = "Norwegian emigration peaks"
+note = "About 28,000 leave in one year"
+lane = "migration"
+places = ["Norway"]
+source = "https://nordics.info/show/artikel/emigration-from-norway-1830-1920"
+weight = 1
+
+[[event]]
+year = 1887
+title = "Swedish emigration peaks"
+note = "About 46,000 Swedes leave for America in one year"
+lane = "migration"
+places = ["Sweden"]
+source = "https://www.scb.se/en/finding-statistics/articles/2013/Mass-emigration-to-America-a-blow-to-Sweden-/"
+weight = 1
+
+[[event]]
+year = 1890
+title = "US census taken"
+note = "Almost all of it is lost in a 1921 fire, leaving a 20-year gap"
+lane = "records"
+places = ["USA"]
+source = "https://www.familysearch.org/en/wiki/United_States_Census_1890"
+weight = 3
+
+[[event]]
+year = 1892
+title = "Ellis Island opens"
+lane = "migration"
+places = ["USA", "Europe"]
+source = "https://en.wikipedia.org/wiki/Ellis_Island"
+weight = 2
+
+[[event]]
+year = 1898
+title = "Spanish-American War"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Spanish%E2%80%93American_War"
+weight = 1
+
+# ── 1900s ────────────────────────────────────────────────────────────────────
+
+[[event]]
+year = 1905
+title = "Norway becomes independent of Sweden"
+lane = "politics"
+places = ["Norway", "Sweden"]
+source = "https://en.wikipedia.org/wiki/Dissolution_of_the_union_between_Norway_and_Sweden"
+weight = 1
+
+[[event]]
+year = 1906
+title = "San Francisco earthquake"
+lane = "life"
+places = ["CA"]
+source = "https://en.wikipedia.org/wiki/1906_San_Francisco_earthquake"
+weight = 1
+
+[[event]]
+year = 1914
+end = 1918
+title = "First World War"
+lane = "politics"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/World_War_I"
+weight = 3
+
+[[event]]
+year = 1917
+end = 1918
+title = "US draft registration"
+note = "Cards for nearly every man born 1872 to 1900; the 1917 cards give a birthplace"
+lane = "records"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Selective_Service_Act_of_1917"
+weight = 2
+
+[[event]]
+year = 1917
+title = "Russian Revolution"
+lane = "politics"
+places = ["Russia", "Belarus", "Ukraine", "Finland"]
+source = "https://en.wikipedia.org/wiki/Russian_Revolution"
+weight = 2
+
+[[event]]
+year = 1918
+end = 1920
+title = "Influenza pandemic"
+note = "Kills tens of millions worldwide"
+lane = "life"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/Spanish_flu"
+weight = 3
+
+[[event]]
+year = 1920
+title = "Women get the vote nationwide"
+lane = "politics"
+places = ["USA"]
+source = "https://en.wikipedia.org/wiki/Nineteenth_Amendment_to_the_United_States_Constitution"
+weight = 1
+
+[[event]]
+year = 1924
+title = "US immigration quotas"
+note = "Sharply limits arrivals from southern and eastern Europe"
+lane = "migration"
+places = ["USA", "Italy", "Poland", "Russia", "Belarus", "Ukraine"]
+source = "https://en.wikipedia.org/wiki/Immigration_Act_of_1924"
+weight = 2
+
+[[event]]
+year = 1929
+title = "The Great Depression begins"
+lane = "life"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/Great_Depression"
+weight = 3
+
+[[event]]
+year = 1930
+end = 1940
+title = "The Dust Bowl"
+note = "Drought and dust storms drive families off the southern plains"
+lane = "migration"
+places = ["OK", "KS", "TX", "CO", "NM", "CA"]
+source = "https://en.wikipedia.org/wiki/Dust_Bowl"
+weight = 2
+
+[[event]]
+year = 1939
+end = 1945
+title = "Second World War"
+lane = "politics"
+places = ["World"]
+source = "https://en.wikipedia.org/wiki/World_War_II"
+weight = 3
+
+[[event]]
+year = 1941
+end = 1945
+title = "The Holocaust"
+note = "Nazi Germany and its collaborators murder about six million Jews across occupied Europe"
+lane = "politics"
+places = ["Europe"]
+source = "https://en.wikipedia.org/wiki/The_Holocaust"
+weight = 3

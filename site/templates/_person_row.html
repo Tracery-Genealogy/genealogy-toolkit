@@ -1,0 +1,40 @@
+{# ── Standardized person row, shared by every Explore page ──────────────────
+   One <li> per person: branch swatch · linked name · dates · region badges ·
+   attribute badges · optional tag ("spouse", "middle", …) · description — the
+   same anatomy the Tree rows use, minus the tree-only extras (gen gutter, tier
+   and status markers). Data comes from vault._row_person(); privacy gating
+   (description/region/attributes stripped for living people) happens there.
+
+   p           — the normalized person dict (see vault._row_person)
+   extra_class — page hook classes kept on the row (e.g. "cal-event cal-event-born",
+                 "tl-event", "name-bearer", "gen-member") so page JS and
+                 type-specific CSS keep working
+   suffix      — small uppercase tag after the badges ("spouse", "middle", …)
+   paired      — indent the row under the previous one with an elbow connector
+                 (a spouse sharing the entry)
+   regions     — 'always' (default), 'chain' (only migration chains, for rows
+                 already sitting under a place heading), or 'none'
+   show_dates  — false suppresses the dates span (when a prefix column already
+                 carries the same years, e.g. the Timeline's by-person view)
+   attrs       — extra data attributes, e.g. {'kind': 'born', 'century': 1800}
+
+   Call with {% call %} to inject page-specific prefix pieces (a date column, a
+   born/died pill) between the swatch and the name:
+     {% call person_row(e, extra_class='cal-event') %}<span class="cal-kind">born</span>{% endcall %}
+#}
+{% macro person_row(p, extra_class='', suffix='', paired=false, regions='always', show_dates=true, attrs={}) %}
+<li class="person-row{% if extra_class %} {{ extra_class }}{% endif %}{% if paired %} person-row-paired{% endif %}"
+    data-branch="{{ p.branch }}" data-slug="{{ p.slug }}" data-name="{{ p.name | lower }}"
+    data-regions="{{ p.region_keys }}" data-tags="{{ p.tags }}" data-gen="{{ p.gen }}"
+    data-sex="{{ p.sex }}" data-direct="{{ '1' if p.direct else '0' }}"
+    {%- for k, v in attrs.items() %} data-{{ k }}="{{ v }}"{% endfor %}>
+  <span class="bearer-swatch" data-branch="{{ p.branch }}" title="{{ p.branch }} branch"></span>
+  {%- if caller is defined %}{{ caller() }}{% endif %}
+  <span class="person-row-text"><a href="{{ p.url }}" data-panel>{{ p.name }}</a>
+    {%- if p.dates and show_dates %} <span class="person-row-dates">{{ p.dates }}</span>{% endif %}
+    {%- if p.region and (regions == 'always' or (regions == 'chain' and '→' in p.region)) %} {{ p.region | region_badges }}{% endif %}
+    {%- if p.attributes %} {{ p.attributes | tag_badges }}{% endif %}
+    {%- if suffix %} <span class="person-row-tag">{{ suffix }}</span>{% endif %}
+    {%- if p.description %} <span class="person-row-desc">{{ p.description }}</span>{% endif %}</span>
+</li>
+{% endmacro %}

@@ -1,0 +1,83 @@
+{# The site-wide Filter: the top bar's one control for who's shown, on every page.
+   Families (wired by initBranchFilter, static/tree-filter.js), sex, generations,
+   attributes and regions (static/lens.js), plus the focal person when one is set
+   (static/focal-filter.js). Each lives in the URL and rides along on every link,
+   so the filter stays on across pages. The Showing line under the top bar
+   (base.html #lens-bar) lists what's on. branches / branch_colors / region_groups /
+   tag_groups / gen_options come from the context processor (app.inject_globals).
+   The branch color vars sit on <body> so the Showing line's swatches get them too. #}
+<style>
+  body {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %}
+  }
+  [data-theme="dark"] body {
+    {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %}
+  }
+  {% for b in branches %}
+  .lens-menu .fname-swatch[data-branch="{{ b }}"],
+  .lens-bar .fname-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+{# Generations show as bare numbers (the full "4 · Great-great-grandparents" is
+   the tooltip) so eighteen of them fit on two lines. #}
+{% macro lens_opts(kind, options) %}
+<div class="lens-opts{% if kind == 'gens' %} lens-opts-gens{% endif %}">
+  {% for o in options %}
+  <label class="lens-opt"{% if kind == 'gens' %} title="{{ o.label }}"{% endif %}><input type="checkbox" data-kind="{{ kind }}" value="{{ o.value }}"><span class="{{ o.badge_class or 'lens-opt-text' }}"{% if o.style %} style="{{ o.style }}"{% endif %}>{% if kind == 'gens' %}{{ o.value or 'Unknown' }}{% else %}{{ o.label }}{% endif %}</span></label>
+  {% endfor %}
+</div>
+{% if kind == 'gens' %}<p class="lens-note">1 is parents, 2 grandparents, and so on.</p>{% endif %}
+{% endmacro %}
+<div class="lens-menu" id="lens-menu">
+  <button type="button" class="lens-btn" aria-controls="lens-panel" aria-expanded="false"
+          title="Filter who's shown across the site">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4-2v-3.5z"/></svg>
+    <span class="lens-btn-label">Filter</span>
+    <span class="lens-count" hidden></span>
+  </button>
+  <div class="lens-panel hidden" id="lens-panel" role="group" aria-label="Filter">
+    <section class="lens-section lens-focal" hidden>
+      <h4 class="lens-head">Focused on</h4>
+      <div class="lens-focal-row">
+        <span class="lens-focal-name"></span>
+        <button type="button" class="lens-focal-clear">Clear</button>
+      </div>
+      <p class="lens-note">This person and their ancestors only.</p>
+    </section>
+    {% if branches | length > 1 %}
+    <section class="lens-section" id="branch-filter">
+      <h4 class="lens-head">Families</h4>
+      <div class="lens-opts">
+        {% for b in branches %}
+        <label class="lens-opt branch-filter-option">
+          <input type="checkbox" value="{{ b }}" data-side="{{ branch_sides[b] }}">
+          <span class="lens-opt-text"><span class="fname-swatch" data-branch="{{ b }}" aria-hidden="true"></span>{{ b }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    <section class="lens-section">
+      <h4 class="lens-head">Sex</h4>
+      {{ lens_opts('sex', [{'value': 'M', 'label': 'Men'}, {'value': 'F', 'label': 'Women'}]) }}
+    </section>
+    {% for kind, label, groups in [('gens', 'Generations back', gen_options), ('tags', 'Attributes', tag_groups), ('regions', 'Regions', region_groups)] %}
+    {% if groups and groups[0].options %}
+    <section class="lens-section">
+      <h4 class="lens-head">{{ label }}</h4>
+      {% if kind == 'regions' %}
+      {{ lens_opts('regions', [{'value': 'Immigrants', 'label': 'Old World → New World', 'badge_class': 'region-badge immigrant-badge'}]) }}
+      {% endif %}
+      {% for g in groups %}
+      {% if g.label and kind != 'gens' %}<div class="lens-sub">{{ g.label }}</div>{% endif %}
+      {{ lens_opts(kind, g.options) }}
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endfor %}
+    <div class="lens-foot">
+      <button type="button" class="lens-copy" title="Copy a link that opens this page with this filter">Copy link to this view</button>
+      <button type="button" class="lens-clear-all">Clear all</button>
+    </div>
+  </div>
+</div>

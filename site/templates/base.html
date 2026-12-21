@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+{# Research details (confidence meters, parent-link colors, extension markers) start
+   hidden on the published site, which family members read, and shown on the
+   local server, the researcher's workbench; the gear menu flips them either way. #}
+<html lang="en" data-research-default="{{ '0' if config.FROZEN else '1' }}"{% if site_family %} data-family="{{ site_family }}"{% endif %}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site_title }}{% endblock %}</title>
+  {% if theme_icons %}
+  {# The host's own icon, from its theme (app.theme_icons). #}
+  {% set has_dark_icon = "favicon-dark.svg" in theme_icons %}
+  {% if "favicon.ico" in theme_icons %}<link rel="icon" href="/favicon/favicon.ico?v={{ asset_v }}"{% if has_dark_icon %} media="(prefers-color-scheme: light)"{% endif %}>{% endif %}
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/favicon.svg?v={{ asset_v }}"{% if has_dark_icon %} media="(prefers-color-scheme: light)"{% endif %}>
+  {% if has_dark_icon %}<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/favicon-dark.svg?v={{ asset_v }}" media="(prefers-color-scheme: dark)">{% endif %}
+  {% if "apple-touch-icon.png" in theme_icons %}<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png?v={{ asset_v }}">{% endif %}
+  {% else %}
+  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png?v={{ asset_v }}" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg?v={{ asset_v }}">
+  <link rel="shortcut icon" href="/favicon/favicon.ico?v={{ asset_v }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png?v={{ asset_v }}">
+  {% endif %}
+  <meta name="apple-mobile-web-app-title" content="Genealogy">
+  <link rel="manifest" href="/favicon/site.webmanifest">
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
+  {% if theme_fonts %}<link rel="stylesheet" href="/theme/fonts.css?v={{ asset_v }}">{% endif %}
+  <style>{{ theme_css }}</style>
+  {# settings.js loads first: it applies the saved display settings (hide-attributes
+     flag on <html>) before paint and defines window.siteSettings for every page script. #}
+  <script src="/static/settings.js?v={{ asset_v }}"></script>
+  <script src="/static/multi-filter.js?v={{ asset_v }}"></script>
+  <script src="/static/tree-filter.js?v={{ asset_v }}"></script>
+  <script src="/static/lens.js?v={{ asset_v }}"></script>
+  <script src="/static/focal-filter.js?v={{ asset_v }}"></script>
+  <script src="/static/search.js?v={{ asset_v }}"></script>
+  <script src="/static/ec.js?v={{ asset_v }}"></script>
+  <script src="/static/seen.js?v={{ asset_v }}"></script>
+  <script src="/static/tree-fold.js?v={{ asset_v }}"></script>
+  <script src="/static/mark-read.js?v={{ asset_v }}"></script>
+  <script src="/static/media.js?v={{ asset_v }}"></script>
+  <script src="/static/lightbox.js?v={{ asset_v }}"></script>
+  <script src="/static/vitals.js?v={{ asset_v }}"></script>
+  <script src="/static/panel.js?v={{ asset_v }}"></script>
+  <script src="/static/welcome.js?v={{ asset_v }}"></script>
+  {# Extensions' stylesheets and scripts (README.md, Extensions). #}
+  {% for t in slot("head") %}{% include t %}{% endfor %}
+  <script>
+    // Apply the saved theme (or the OS preference on first visit) before paint to
+    // avoid a flash of the wrong theme.
+    try {
+      var t = localStorage.getItem('theme');
+      if (t !== 'dark' && t !== 'light') {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    {# The logo and the family's name are separate links, so an extension can point
+       the logo elsewhere (a host's front page) and keep the name for this tree. #}
+    {% if logo_url %}<a href="/" class="topbar-logo" aria-label="Home"><img src="{{ logo_url }}?v={{ asset_v }}" alt="" class="topbar-logo-img"></a>
+    {% elif logo_mark %}<a href="/" class="topbar-logo" aria-label="Home">{{ logo_mark }}</a>{% endif %}
+    <a href="/" class="topbar-name"><span class="topbar-brand"{% if brand_from_family %} data-family-brand{% endif %}>{{ site_brand }}</span></a>
+  </div>
+  {% set explore_active = request.path in ['/explore', '/names', '/calendar', '/timeline', '/generations', '/attributes', '/regions', '/lifespans'] %}
+  {% set library_active = request.path in ['/library', '/sources', '/context', '/questions'] or request.path.startswith('/note/') or request.path.startswith('/source/') %}
+  <nav class="topbar-center" id="topbar-nav" aria-label="Tree navigation">
+    <button type="button" class="nav-menu-btn" id="nav-menu-btn" aria-controls="nav-menu-links" aria-expanded="false" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+    <div class="nav-menu-links" id="nav-menu-links">
+      <a href="/" class="topbar-btn {% if request.path == '/' %}active{% endif %}">Tree</a>
+
+      <div class="nav-group">
+        <a href="/explore" class="topbar-btn nav-parent {% if explore_active %}active{% endif %}">Explore{% include "_caret.html" %}</a>
+        <div class="nav-dropdown">
+          <a href="/generations" class="{% if request.path == '/generations' %}active{% endif %}">Generations</a>
+          {% if attributes_count %}<a href="/attributes" class="{% if request.path == '/attributes' %}active{% endif %}">Attributes</a>{% endif %}
+          <a href="/names" class="{% if request.path == '/names' %}active{% endif %}">Names</a>
+          <a href="/calendar" class="{% if request.path == '/calendar' %}active{% endif %}">Days</a>
+          <a href="/timeline" class="{% if request.path == '/timeline' %}active{% endif %}">Timeline</a>
+          <a href="/lifespans" class="{% if request.path == '/lifespans' %}active{% endif %}">Lifespans</a>
+          {% if region_count %}<a href="/regions" class="{% if request.path == '/regions' %}active{% endif %}">Regions</a>{% endif %}
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <a href="/library" class="topbar-btn nav-parent {% if library_active %}active{% endif %}">Library{% include "_caret.html" %}</a>
+        <div class="nav-dropdown">
+          <a href="/sources" class="{% if request.path == '/sources' %}active{% endif %}">Sources</a>
+          <a href="/context" class="{% if request.path == '/context' %}active{% endif %}">Context</a>
+          {% if topic_counts.hypotheses %}<a href="/questions" class="{% if request.path == '/questions' %}active{% endif %}">Open questions</a>{% endif %}
+        </div>
+      </div>
+
+    </div>
+  </nav>
+  <div class="topbar-right">
+    {% include "_filter_menu.html" %}
+    {% include "_settings_menu.html" %}
+  </div>
+</header>
+
+<div class="layout">
+  <div class="content-wrapper">
+    <main class="content">
+      {# The site-wide Filter's Showing line (static/lens.js): what's on, each removable. #}
+      <div class="lens-bar" id="lens-bar" hidden></div>
+      {% block content %}{% endblock %}
+    </main>
+    {# One quiet line: which family history this is, how fresh, help, what any
+       extension adds, who researched it, and where the toolkit comes from. #}
+    <footer class="site-foot">
+      <span{% if site_family %} data-family-name{% endif %}>{{ site_title }}</span>
+      <span>Updated {{ built_on }}</span>
+      <span><a href="/help">Help</a></span>
+      {% for t in slot("footer") %}{% include t %}{% endfor %}
+      {% if researched_by %}<span>Researched by {% if researched_by_url %}<a href="{{ researched_by_url }}" data-researched-by>{{ researched_by }}</a>{% else %}{{ researched_by }}{% endif %}</span>{% endif %}
+      {% if credit %}<span class="site-credit">Made with <a href="https://tracerygenealogy.com/toolkit">Tracery's free toolkit</a></span>{% endif %}
+    </footer>
+  </div>
+</div>
+
+<div id="desc-tooltip" class="desc-tooltip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+// Light/dark theme. The pre-paint script in <head> already set data-theme from
+// localStorage or the OS preference; here we wire the settings-panel row
+// (_settings_menu.html). CSS swaps the sun/moon icon off data-theme; this keeps
+// the row's label and tooltip in sync and persists the choice.
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var text = btn.querySelector('.theme-text');
+  function sync() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    if (text) text.textContent = label;
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    sync();
+  });
+  sync();
+})();
+
+// Hover tooltip for descriptions that are truncated with an ellipsis. Uses a single
+// fixed-position element (delegated over the whole document, so it also covers the
+// person-page trees and the dynamically loaded side panel). position: fixed escapes
+// the trees' overflow clipping, and we clamp it to stay on screen.
+(function () {
+  var tip = document.getElementById('desc-tooltip');
+  if (!tip) return;
+  // Not on touch screens: a tap would pop it (and iOS can then spend that tap on the
+  // "hover" instead of opening the person).
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+  function show(el) {
+    // Only worth showing when the text is actually cut off.
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+    tip.textContent = el.textContent.trim();
+    tip.classList.add('visible');
+    tip.setAttribute('aria-hidden', 'false');
+    var r = el.getBoundingClientRect();
+    tip.style.maxWidth = Math.min(420, window.innerWidth - 16) + 'px';
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - tw - 8));
+    var top = r.bottom + 6;
+    if (top + th > window.innerHeight - 8) top = r.top - th - 6;  // flip above if no room below
+    tip.style.left = left + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function hide() {
+    tip.classList.remove('visible');
+    tip.setAttribute('aria-hidden', 'true');
+  }
+  // Trigger over the whole row (summary, leaf, or an Explore page's person row),
+  // not just the small description span, so hovering anywhere on a person's row
+  // reveals their full description.
+  var rowSel = '.pedigree-tree summary, .pedigree-tree .tree-leaf, .person-row';
+  document.addEventListener('mouseover', function (e) {
+    var row = e.target.closest && e.target.closest(rowSel);
+    if (!row) return;
+    // This row's own description, not a child row's.
+    var el = row.querySelector(':scope > .tree-desc, :scope > .tree-main > .tree-sub > .tree-desc, :scope > .person-row-text > .person-row-desc');
+    if (el) show(el);
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (e.target.closest && e.target.closest(rowSel)) hide();
+  });
+  document.addEventListener('scroll', hide, true);
+})();
+
+// Frozen page toolbars (.sticky-toolbar / .tree-sticky-header): while pinned
+// below the topbar they carry .stuck. On top of that, a
+// pinned bar is scroll-linked like a mobile browser's URL bar: scrolling down
+// carries it out of view 1:1 with the content (no fade, no jump — it moves in
+// lockstep with the page), and any upward scroll slides it back the same way,
+// even mid-page. The translate is applied inline; deliberately no CSS
+// transition, so the bar stays glued to the scroll.
+(function () {
+  var bars = document.querySelectorAll('.sticky-toolbar, .tree-sticky-header');
+  if (!bars.length) return;
+  var topbar = document.querySelector('.topbar');
+  var lastY = window.scrollY;
+  var offset = 0;   // how far the bar is currently slid up, 0..hideDist
+  function update() {
+    var y = window.scrollY;
+    var pin = (topbar ? topbar.offsetHeight : 0) + 1;
+    var delta = y - lastY;
+    lastY = y;
+    bars.forEach(function (bar) {
+      // Sticky pinning ignores the transform, so undo it to test "would it pin".
+      var stuck = y > 0 && (bar.getBoundingClientRect().top + offset) <= pin;
+      bar.classList.toggle('stuck', stuck);
+      if (stuck) {
+        var hideDist = bar.offsetHeight + pin;   // clear the bar and its offset fully
+        offset = Math.max(0, Math.min(offset + delta, hideDist));
+      } else {
+        offset = 0;   // in natural flow (near the top): never displaced
+      }
+      bar.style.transform = offset ? 'translateY(' + -offset + 'px)' : '';
+    });
+  }
+  document.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+
+// Expand/collapse controls (the per-row tree control, the person-page / panel
+// section toggle, the page-level toggles) are now the shared two-button .ec-control,
+// driven by static/ec.js (bindEC / ecScan / ecRefreshAll).
+
+// Move the existing settings together with their handlers and account content.
+// Keep the DOM in the same order as the header at either width for keyboard use.
+(function () {
+  var mobile = window.matchMedia('(max-width: 720px)');
+  var nav = document.getElementById('topbar-nav');
+  var links = document.getElementById('nav-menu-links');
+  var btn = document.getElementById('nav-menu-btn');
+  var controls = document.querySelector('.topbar-right');
+  var settings = document.getElementById('settings-menu');
+  function setOpen(open) {
+    links.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  function arrange() {
+    setOpen(false);
+    if (mobile.matches) {
+      controls.after(nav);
+      links.append(settings);
+    } else {
+      nav.after(controls);
+      controls.append(settings);
+    }
+  }
+  btn.addEventListener('click', function () { setOpen(!links.classList.contains('open')); });
+  document.addEventListener('click', function (e) {
+    if (!nav.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && links.classList.contains('open')) {
+      setOpen(false);
+      if (nav.contains(e.target)) btn.focus();
+    }
+  });
+  mobile.addEventListener('change', arrange);
+  arrange();
+})();
+
+// Family-side filter (top bar). The Family Tree / Names pages call this with their
+// own onChange earlier in the page; this fallback covers every other page. The guard
+// inside makes it a no-op when a page already initialized it. Then the rest of the
+// site-wide Filter: its menu and Showing line.
+initBranchFilter();
+Lens.init();
+</script>
+
+{# Media viewer (lightbox): one global overlay for the whole site; driven by
+   lightbox.js, opened by any [data-lb] image trigger. Hidden until opened. #}
+<div class="lightbox" id="lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Media viewer">
+  <div class="lightbox-backdrop" data-lb-close></div>
+  <div class="lightbox-panel">
+    <div class="lightbox-bar">
+      <span class="lightbox-title"></span>
+      <a class="lightbox-refnum" href="#" title="Jump to this source in the list below" hidden></a>
+      <span class="lightbox-count"></span>
+      <div class="lightbox-tools">
+        <a class="lightbox-tool lightbox-source" title="Open this source's page" aria-label="Open this source's page" hidden>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+          <span class="lightbox-tool-label">Source page</span>
+        </a>
+        <a class="lightbox-tool lightbox-newtab" target="_blank" rel="noopener" title="Open the image file in a new tab" aria-label="Open the image file in a new tab">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span class="lightbox-tool-label">Open image</span>
+        </a>
+        <button type="button" class="lightbox-tool lightbox-close" data-lb-close title="Close (Esc)" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-arrow lightbox-prev" aria-label="Previous">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img class="lightbox-img" alt="">
+      <button type="button" class="lightbox-arrow lightbox-next" aria-label="Next">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="lightbox-caption"></div>
+    <div class="lightbox-thumbs" hidden></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec, mark_read %}
+
+{% block title %}{{ site_title }}{% endblock %}
+
+{# A page, or a stack of two or three, for a row with images but no picture of the
+   person: the file square's glyph. #}
+{% macro file_stack(k) -%}
+<svg viewBox="0 0 16 16" aria-hidden="true">
+  {%- if k >= 3 %}<path class="back" d="M6 1h6l3 3v8H6z"/>{% endif -%}
+  {%- if k >= 2 %}<path class="back" d="M4.5 2.5h6l3 3v8h-9z"/>{% endif -%}
+  <path d="M3 4h6l3 3v8H3z"/><path class="fold" d="M9 4v3h3"/></svg>
+{%- endmacro %}
+
+{# A row's person: a square (a picture of them; else a page stack when their page
+   has images; else plain), with the image count in its corner, then the details
+   line over the description. Two lines by default; the compact view
+   (data-tree-compact on <html>) shrinks the square and flattens the wrappers into
+   one line. The confidence meter and any extension markers sit at the row's right edge. #}
+{% macro row_person(n) %}
+    {%- set k = n.images %}
+    <span class="tree-avatar{% if not n.thumb %} {{ 'has-files' if k else 'no-files' }}{% endif %}" aria-hidden="true"{% if k %} title="{{ k }} image{{ '' if k == 1 else 's' }} on their page"{% endif %}>
+      {%- if n.thumb %}<img src="{{ n.thumb }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% elif k %}{{ file_stack([k, 3] | min) }}{% endif -%}
+      {%- if k %}<span class="tree-count">{{ k }}</span>{% endif -%}
+    </span>
+    <span class="tree-main">
+      <span class="tree-line">
+        <a href="{{ n.url }}" data-panel>{{ n.name }}</a>
+        {% if n.dates %}<span class="tree-dates">{{ n.dates }}</span>{% endif %}
+        {{ n.edge_stub_html | safe }}
+        {% if n.region %}{{ n.region | region_badges }}{% endif %}
+        {% if n.attributes and not n.private %}{{ n.attributes | tag_badges }}{% endif %}
+      </span>
+      <span class="tree-sub">
+        {% set desc = n.description | replace('–', '') | replace('-', '') | trim %}{% if desc and not n.private %}<span class="tree-desc">{{ n.description }}</span>{% endif %}
+      </span>
+    </span>
+{% endmacro %}
+
+{# ── Recursive pedigree node: each node expands to that person's parents ── #}
+{% macro treenode(n) %}
+  {% if n.children %}
+  <details class="tree-node{% if n.edge_status %} edge-{{ n.edge_status }}{% endif %}" data-slug="{{ n.slug }}" data-surname="{{ n.surname }}" data-name="{{ n.name | lower }}"{% if n.region %} data-regions="{{ n.region | region_keys }}"{% endif %}{% if n.attributes and not n.private %} data-tags="{{ n.attributes | tag_keys }}"{% endif %}{% if n.generations_back is not none %} data-gen="{{ n.generations_back }}"{% endif %}{% if n.sex in ['M', 'F'] %} data-sex="{{ n.sex }}"{% endif %}{% if n.depth < 2 %} open{% endif %}>
+    <summary>
+      <span class="gen-gutter" title="Generations back">{% if n.generations_back is not none %}{{ n.generations_back }}{% endif %}</span>
+      {{ row_person(n) }}
+      <span class="tree-tail">
+        {{ ec(scope='self-tree') }}
+        {{ mark_read(scope='self-subtree', label='this person and everyone below') }}
+      </span>
+      <span class="tree-conf">{{ n.tier | tier_marker }}</span>
+      {% if slot("tree_row_end") %}<span class="tree-row-end">{% for t in slot("tree_row_end") %}{% include t %}{% endfor %}</span>{% endif %}
+    </summary>
+    <ul class="tree-children">
+      {% for c in n.children %}<li>{{ treenode(c) }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% else %}
+  <div class="tree-leaf{% if n.edge_status %} edge-{{ n.edge_status }}{% endif %}" data-slug="{{ n.slug }}" data-surname="{{ n.surname }}" data-name="{{ n.name | lower }}"{% if n.region %} data-regions="{{ n.region | region_keys }}"{% endif %}{% if n.attributes and not n.private %} data-tags="{{ n.attributes | tag_keys }}"{% endif %}{% if n.generations_back is not none %} data-gen="{{ n.generations_back }}"{% endif %}{% if n.sex in ['M', 'F'] %} data-sex="{{ n.sex }}"{% endif %}>
+    <span class="gen-gutter" title="Generations back">{% if n.generations_back is not none %}{{ n.generations_back }}{% endif %}</span>
+    {{ row_person(n) }}
+    <span class="tree-tail">
+      {{ mark_read(scope='self-subtree', label='this person') }}
+    </span>
+    <span class="tree-conf">{{ n.tier | tier_marker }}</span>
+    {% if slot("tree_row_end") %}<span class="tree-row-end">{% for t in slot("tree_row_end") %}{% include t %}{% endfor %}</span>{% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{# A branch's figures, the home header's in small: ancestors, how many generations
+   its lines reach back (shortest–longest), and the birth years they end at. #}
+{% macro branch_figures(st) %}
+<span class="branch-stats">
+  <span class="bs"><b>{{ "{:,}".format(st.ancestors) }}</b> ancestor{{ '' if st.ancestors == 1 else 's' }}</span>
+  {%- if st.generations %}
+  <span class="bs"><b>{% if st.shortest_line and st.shortest_line < st.generations %}{{ st.shortest_line }}–{% endif %}{{ st.generations }}</b> generation{{ '' if st.generations == 1 and not (st.shortest_line and st.shortest_line < st.generations) else 's' }} back</span>
+  {%- endif %}
+  {%- set ly = st.line_years %}{% if ly %}
+  <span class="bs" title="Where its lines end, the earliest and latest birth years known ({{ ly.dated }} dated)"><b>{% if ly.oldest_approx %}<span class="bs-approx">c.</span>{% endif %}{{ ly.oldest }}{% if ly.newest != ly.oldest %}–{{ ly.newest }}{% endif %}</b></span>
+  {%- endif %}
+</span>
+{% endmacro %}
+
+{# The whole tree, or one branch, in figures: ancestors, generations back, and the
+   years the lines reach back to (the birth years of the people they end at,
+   earliest to latest, "c." when the earliest is estimated); with no such years,
+   the number of family lines instead. #}
+{% macro home_stats(st) %}
+<dl class="home-stats">
+  <div class="home-stat"><dt>Ancestors</dt><dd>{{ "{:,}".format(st.ancestors) }}</dd></div>
+  {% if st.generations %}{% set reach = st.shortest_line ~ "–" ~ st.generations if st.shortest_line and st.shortest_line < st.generations else st.generations %}
+  <div class="home-stat" title="{% if st.shortest_line and st.shortest_line < st.generations %}Every line reaches back at least {{ st.shortest_line }} generations; the longest, {{ st.generations }}{% else %}Every line reaches back {{ st.generations }} generations{% endif %}"><dt>Generations back</dt><dd>{{ reach }}</dd></div>{% endif %}
+  {% set ly = st.line_years %}
+  {% if ly %}
+  <div class="home-stat" title="Where each line ends, the earliest and latest birth years known ({{ ly.dated }} dated)">
+    {% if ly.oldest == ly.newest %}<dt>Lines reach back to</dt><dd>{% if ly.oldest_approx %}<span class="home-stat-approx">c.</span>{% endif %}{{ ly.oldest }}</dd>
+    {% else %}<dt>Lines reach back</dt><dd>{% if ly.oldest_approx %}<span class="home-stat-approx">c.</span>{% endif %}{{ ly.oldest }}–{{ ly.newest }}</dd>{% endif %}
+  </div>
+  {% elif st.branches and st.branches > 1 %}<div class="home-stat"><dt>Family lines</dt><dd>{{ st.branches }}</dd></div>{% endif %}
+</dl>
+{% endmacro %}
+
+{% block content %}
+{# The family's name as a title page, "Family History" under it, and the whole
+   tree in figures beside it when there's room for both, else under it. The name
+   steps down a size as it gets longer (len-m, len-l) so a long double name still
+   leaves the figures room; see .home-head in style.css.
+   With the Filter narrowed to one family, that family's own title page takes its
+   place (data-branch, swapped in by the script at the foot), naming the whole
+   tree beside it. #}
+{% set title_len = home_title.name | length %}
+<div class="home-head-wrap">
+<header class="home-head home-head-all{% if title_len > 16 %} len-l{% elif title_len > 10 %} len-m{% endif %}">
+<div class="home-title">
+  {# The family's crest (branding/crest.*), else its initials as a monogram. An
+     extension can swap in an image of its own (data-tree-mark). #}
+  {% if home_title.crest %}<img class="home-mark home-crest" data-tree-mark src="{{ home_title.crest }}?v={{ asset_v }}" alt="">
+  {% elif home_title.monogram %}<span data-tree-mark class="home-mark home-monogram{% if home_title.monogram | length > 1 %} is-pair{% endif %}" aria-hidden="true">{{ home_title.monogram }}</span>{% endif %}
+  <div class="home-title-text">
+  <h1 class="home-title-name">{% if site_family %}<span data-family-name>{{ home_title.name }}</span>{% else %}{{ home_title.name }}{% endif %}</h1>
+  {% if home_title.suffix %}<span class="home-title-suffix">{{ home_title.suffix }}</span>{% endif %}
+  </div>
+</div>
+{{ home_stats(stats) }}
+</header>
+{% if forest | length > 1 %}
+{% for tree in forest %}
+<header class="home-head home-head-branch{% if tree.side | length > 16 %} len-l{% elif tree.side | length > 10 %} len-m{% endif %}" data-branch="{{ tree.side }}" hidden>
+<div class="home-title">
+  <span class="home-mark home-monogram" aria-hidden="true">{{ tree.side[:1] | upper }}</span>
+  <div class="home-title-text">
+  <h1 class="home-title-name">{{ tree.side }}</h1>
+  <span class="home-title-suffix">{{ home_title.suffix or "Family History" }}</span>
+  <span class="home-title-part">part of the {{ home_title.name }}{% if home_title.suffix %} family{% endif %} tree</span>
+  </div>
+</div>
+{{ home_stats(tree.stats) }}
+</header>
+{% endfor %}
+{% endif %}
+{# The family's own words about the tree, if the vault has them (About/Intro.md). #}
+{% if intro %}<div class="home-intro">{{ intro | safe }}</div>{% endif %}
+{# Extensions' additions above the welcome (a host's What's new, say). #}
+{% for t in slot("home") %}{% include t %}{% endfor %}
+{# A first visit's welcome, until it's hidden (static/welcome.js, unless an
+   extension manages it). #}
+{% if welcome and welcome.all %}{% set st = stats %}{% set ly = st.line_years %}
+<section class="home-welcome" id="home-welcome" aria-labelledby="welcome-title" hidden>
+  <button type="button" class="wl-close" aria-label="Hide the welcome">Hide</button>
+  <h2 id="welcome-title">Welcome to {% if home_title.suffix %}the {{ home_title.name }} {{ home_title.suffix | lower }}{% else %}{{ home_title.name }}{% endif %}</h2>
+  <p class="wl-lede">{{ "{:,}".format(st.ancestors) }} ancestors{% if ly %}, traced back as far as {% if ly.oldest_approx %}c.{% endif %}{{ ly.oldest }}{% endif %}. Every fact links to the record it came from.
+    {% for t in slot("welcome_lede") %}{% include t %}{% endfor %}</p>
+  <div class="wl-label">Start with</div>
+  {% for key, people in [("", welcome.all)] + (welcome.branches | dictsort) %}
+  <ul class="wl-people"{% if key %} data-branch="{{ key }}" hidden{% endif %}>
+    {% for n in people %}{% set k = n.images %}
+    <li><a href="{{ n.url }}">
+      <span class="tree-avatar{% if not n.thumb %} {{ 'has-files' if k else 'no-files' }}{% endif %}" aria-hidden="true">{% if n.thumb %}<img src="{{ n.thumb }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% elif k %}{{ file_stack([k, 3] | min) }}{% endif %}</span>
+      <span><span class="wl-name">{{ n.name }}</span>{% if n.dates %}<span class="wl-dates">{{ n.dates }}</span>{% endif %}<span class="wl-blurb">{{ n.description }}</span></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <div class="wl-label">Finding your way</div>
+  <ul class="wl-tips">
+    <li><span class="wl-k">Name</span> opens their story</li>
+    <li><span class="wl-k wl-arrow">▶</span> shows their parents</li>
+    <li class="wl-sure"><span class="wl-k tree-conf"><span class="tier-meter tier-meter-confirmed"><i></i><i></i><i></i></span></span> how sure we are</li>
+    <li><a href="/help">More in Help</a></li>
+  </ul>
+</section>
+{% endif %}
+</div>
+
+<div class="home-split" id="home-split">
+  <div class="home-tree-col" id="home-tree-col">
+    <div class="tree-sticky-header" id="tree-sticky-header">
+      <div class="tree-topbar">
+        <input id="tree-search" class="search-input tree-search" type="search"
+               placeholder="Search by name…" autocomplete="off">
+        {# View: how the tree looks (rows, badges, markers, the marker key). The two
+           Show settings are site-wide and also sit in the gear menu. #}
+        <div class="view-menu" id="tree-view-menu">
+          <button type="button" class="view-btn" aria-controls="tree-view-panel" aria-expanded="false"
+                  title="How the tree looks">View{% include "_caret.html" %}</button>
+          <div class="view-panel hidden" id="tree-view-panel" role="group" aria-label="View">
+            <div class="view-head">Rows</div>
+            <div class="view-seg" role="group" aria-label="Rows">
+              <button type="button" data-compact="0" title="Two lines per person, with pictures">Detailed</button>
+              <button type="button" data-compact="1" title="One line per person, without pictures">Compact</button>
+            </div>
+            <div class="view-head">Show</div>
+            <label class="view-row">Attribute badges <input type="checkbox" data-setting="showAttributes"></label>
+            <label class="view-row">Research markers <input type="checkbox" data-setting="showResearch"></label>
+            <label class="view-row">Marker key <input type="checkbox" id="tree-legend-toggle" aria-controls="tree-legend"></label>
+          </div>
+        </div>
+        {{ ec(target='.pedigree-forest:not(.focal-active) .pedigree-side:not(.branch-hidden), .pedigree-forest:not(.focal-active) .pedigree-side:not(.branch-hidden) .pedigree-tree details, .pedigree-forest.focal-active .focal-tree-host details') }}
+        {{ mark_read(target='.pedigree-forest:not(.focal-active) .pedigree-side:not(.branch-hidden), .pedigree-forest.focal-active .focal-tree-host', label='everyone shown') }}
+      </div>
+      <div class="highlight-banner hidden" id="highlight-banner">
+        <span id="highlight-msg" class="highlight-msg"></span>
+        <button type="button" class="hl-clear">Clear</button>
+      </div>
+    </div>
+
+    {# Marker key. Collapsed by default and toggled from the View menu's "Marker key"
+       (state in localStorage, script at the foot of this file), so it costs the
+       tree no vertical space until asked for. Laid out as a label/items grid:
+       one row per marker dimension, so the three groups stay on their own lines
+       instead of wrap-mingling into one ragged block. #}
+    <div class="tree-legend" id="tree-legend" aria-label="Marker key" hidden>
+      <span class="tree-legend-label">Profile</span>
+      <div class="tree-legend-row">
+        <span class="tree-legend-item">{{ 'confirmed' | tier_marker }} confirmed</span>
+        <span class="tree-legend-item">{{ 'probable' | tier_marker }} probable</span>
+        <span class="tree-legend-item">{{ 'uncertain' | tier_marker }} uncertain</span>
+      </div>
+      <span class="tree-legend-label" title="Color of the line connecting a person to each parent">Parent link</span>
+      <div class="tree-legend-row">
+        <span class="tree-legend-item"><span class="edge-swatch edge-confirmed"></span> confirmed</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-probable"></span> probable</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-disputed"></span> disputed</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-open"></span> open lead</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-stalled"></span> stalled</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-brick_wall"></span> brick wall</span>
+        <span class="tree-legend-item"><span class="edge-swatch edge-unassessed"></span> unassessed</span>
+      </div>
+      {% for t in slot("tree_legend") %}{% include t %}{% endfor %}
+    </div>
+
+    <div class="pedigree-forest">
+      {% for tree in forest %}
+      <details class="pedigree-side" data-branch="{{ tree.side }}" open>
+        <summary class="pedigree-side-head">{{ tree.side }}{{ branch_figures(tree.stats) }}{{ ec(scope='self-branch') }}{{ mark_read(scope='self-branch', label='this branch') }}</summary>
+        {% if tree.blurb %}<p class="side-blurb">{{ tree.blurb }}</p>{% endif %}
+        <div class="pedigree-tree">
+          {% for root in tree.roots %}{{ treenode(root) }}{% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% include "_person_panel.html" %}
+</div>
+
+<script>
+  // The toolbar's View menu: rows (detailed or compact), the site-wide badge and
+  // marker settings (settings.js), and the marker key. All personal display
+  // state, so it persists in localStorage rather than in the URL.
+  (function () {
+    const menu = document.getElementById('tree-view-menu');
+    if (!menu || !window.siteSettings) return;
+    const btn = menu.querySelector('.view-btn');
+    const panel = menu.querySelector('.view-panel');
+    const setOpen = open => {
+      panel.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', () => setOpen(panel.classList.contains('hidden')));
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+    // Rows: detailed (two lines, pictures) or compact (data-tree-compact on <html>).
+    const rowBtns = menu.querySelectorAll('[data-compact]');
+    const syncRows = () => rowBtns.forEach(b => {
+      const on = (b.dataset.compact === '1') === window.siteSettings.compactTree;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    rowBtns.forEach(b => b.addEventListener('click', () =>
+      window.siteSettings.set('compactTree', b.dataset.compact === '1')));
+    document.addEventListener('settings:change', e => { if (e.detail.key === 'compactTree') syncRows(); });
+    syncRows();
+
+    // Site-wide Show settings (the gear menu has the same two).
+    menu.querySelectorAll('input[data-setting]').forEach(box => {
+      box.checked = !!window.siteSettings[box.dataset.setting];
+      box.addEventListener('change', () => window.siteSettings.set(box.dataset.setting, box.checked));
+    });
+
+    // Marker key: the legend block below the toolbar.
+    const keyBox = document.getElementById('tree-legend-toggle');
+    const legend = document.getElementById('tree-legend');
+    if (keyBox && legend) {
+      const KEY = 'treeLegendOpen';
+      let open = false;
+      try { open = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      keyBox.checked = open;
+      legend.hidden = !open;
+      keyBox.addEventListener('change', () => {
+        legend.hidden = !keyBox.checked;
+        try { localStorage.setItem(KEY, keyBox.checked ? '1' : '0'); } catch (e) {}
+      });
+    }
+  })();
+
+  // The expand/collapse-all control is the shared .ec-control (static/ec.js); the
+  // tree-toolbar one is auto-bound by its data-ec-target, the per-row ones by their
+  // data-ec-scope="self-tree".
+
+  // The site-wide Filter lives in the top bar: families via initBranchFilter() in
+  // tree-filter.js (the ?branches= param, hiding .pedigree-side sections), the
+  // rest via lens.js. Our onChange re-applies search + Filter over the new visibility.
+
+
+  // The side person-panel (fetch/inject, ?panel= URL sync, mobile fallback, the
+  // draggable resize handle) is the shared static/panel.js. The home tree docks
+  // the panel right of a fixed-width tree column (resizeEdge:'left' sizes that
+  // column) and keeps its own .tree-selected row highlight via onSelect.
+  window.initPersonPanel({
+    clickRoot: '.pedigree-forest',
+    split: '#home-split',
+    widthVar: '--tree-col-width',
+    storageKey: 'treeColWidth',
+    resizeEdge: 'left',
+    onSelect: function (slug) {
+      document.querySelectorAll('.tree-selected').forEach(el => el.classList.remove('tree-selected'));
+      if (!slug) return;
+      const link = document.querySelector(`.pedigree-forest a[data-panel][href$="/${slug}"]`);
+      const node = link && link.closest('.tree-node, .tree-leaf');
+      if (node) node.classList.add('tree-selected');
+    }
+  });
+
+  // Search + Filter dimming, applyHighlight, and clearHighlight live in the shared
+  // static/tree-filter.js (also used by the person-page trees).
+
+  // Restore URL state on load: branches first (the filter respects branch
+  // visibility), then the shared search + Filter, then ?highlight= last.
+  (function () {
+    const params = new URLSearchParams(location.search);
+
+    // Branch filter (top bar): the module hides the .pedigree-side sections;
+    // our onChange re-applies search + Filter over that visibility.
+    // Runs before initTreeFilter so the visibility is set when the filter reads it.
+    // With exactly one family selected, its own title page replaces the tree's.
+    const heads = document.querySelectorAll('.home-head-branch');
+    const allHead = document.querySelector('.home-head-all');
+    function syncHomeHead(set) {
+      const one = set.size === 1 ? [...set][0] : null;
+      let shown = false;
+      heads.forEach(h => { h.hidden = h.dataset.branch !== one; shown = shown || !h.hidden; });
+      if (allHead) allHead.hidden = shown;
+    }
+    initBranchFilter({ onChange: set => { syncHomeHead(set); refreshTreeFilter(); } });
+
+    // Wire up the search box and restore ?q=.
+    // root spans both the .tree-sticky-header controls and the .pedigree-forest.
+    initTreeFilter({
+      root: '#home-tree-col',
+      container: '.pedigree-forest',
+      // Skip nodes hidden by the branch filter, and — when the focal-person lens
+      // has re-rooted the tree — everything outside the re-rooted subtree, so
+      // search/Filter/?highlight= never match or scroll to a hidden duplicate.
+      excludeNode: n => n.closest('.pedigree-side')?.classList.contains('branch-hidden')
+        || (n.closest('.pedigree-forest')?.classList.contains('focal-active') && !n.closest('.focal-tree-host')),
+    });
+
+    // Names ⇄ Full-text toggle on the tree search box. Entering full-text un-dims
+    // the tree (without clearing the query, so the same text searches bodies);
+    // leaving it re-applies the name search and Filter.
+    initFullTextSearch({
+      input: '#tree-search',
+      onEnterFullText: () => {
+        document.querySelectorAll('.tree-dimmed, .tree-surname-match')
+          .forEach(el => el.classList.remove('tree-dimmed', 'tree-surname-match'));
+        document.getElementById('highlight-banner')?.classList.add('hidden');
+      },
+      onNameMode: () => refreshTreeFilter(),
+    });
+
+    // Surname highlight (/?highlight=Surname, e.g. from a person page's surname link)
+    const target = params.get('highlight');
+    if (target) {
+      applyHighlight(
+        n => n.dataset.surname === target,
+        () => 'Highlighting ' + target.replace(/_/g, ' ')
+      );
+    }
+    // The side panel's own ?panel= restore is handled by initPersonPanel above.
+  })();
+</script>
+{% endblock %}

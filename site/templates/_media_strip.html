@@ -1,0 +1,62 @@
+{# The Media section: a page's binary-bearing source notes as a horizontal strip
+   (default) or an all-at-once grid, toggled by the toolbar controls that live on
+   the "Media" summary bar (like the mark-read icons on the tree bars). Image
+   cards open the site-wide media viewer (lightbox.js) via `data-lb`; a corner
+   button and the caption's parenthetical reference are separate links — the
+   corner ↗ opens the source's own /source/ page, the caption (N) jumps down to
+   its row in this page's Sources list. Non-image binaries (PDFs) render as
+   doc-icon cards that jump to the Sources row (`d.anchor`). The prev/next arrows
+   and the strip⇄grid toggle are wired by media.js (mediaScan). Caller sets
+   `documents`. Used by person.html, person_panel.html, and topic.html. #}
+<details class="body-section media-section" open>
+  <summary>Media
+    <span class="media-controls">
+      <span class="media-nav" aria-hidden="true">
+        <button type="button" class="media-arrow media-prev" title="Previous" aria-label="Previous media" disabled>‹</button>
+        <button type="button" class="media-arrow media-next" title="Next" aria-label="Next media" disabled>›</button>
+      </span>
+      <span class="media-viewtoggle">
+        <button type="button" class="groupby-btn media-view-btn active" data-mview="strip" title="Scrollable strip">Strip</button>
+        <button type="button" class="groupby-btn media-view-btn" data-mview="grid" title="Show all at once">Grid</button>
+      </span>
+    </span>
+  </summary>
+  <div class="body-section-content">
+    <div class="media-strip" data-media-gallery>
+      {% for d in documents %}
+      {% if d.is_image %}
+      {% set meta = [d.document_type, d.date, d.place] | select | join(' · ') %}
+      <figure class="media-card">
+        <a class="media-card-img" href="{{ d.note_url }}" data-lb
+           data-lb-full="{{ d.src_url }}" data-lb-title="{{ d.title }}" data-lb-note="{{ d.note_url }}"
+           {% if meta %}data-lb-meta="{{ meta }}" {% endif %}{% if d.n %}data-lb-ref="{{ d.anchor }}" data-lb-n="{{ d.n }}" {% endif %}title="{{ d.title }} — view">
+          <img src="{{ d.src_url }}" alt="{{ d.title }}" loading="lazy">
+        </a>
+        <span class="media-card-actions">
+          <a class="media-card-action" href="{{ d.note_url }}" title="Open this source's page" aria-label="Open this source's page">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+          </a>
+          <a class="media-card-action" href="{{ d.src_url }}" target="_blank" rel="noopener" title="Open the image file in a new tab" aria-label="Open the image file in a new tab">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </span>
+        <figcaption>
+          {{ d.title }}{% if d.n %} <a class="media-ref" href="{{ d.anchor }}" title="Jump to source {{ d.n }} in the list below">({{ d.n }})</a>{% endif %}
+          {% if d.document_type %}<span class="source-doc-type">{{ d.document_type }}</span>{% endif %}
+        </figcaption>
+      </figure>
+      {% else %}
+      <figure class="media-card media-card--doc">
+        <a href="{{ d.anchor }}" title="{{ d.title }} — jump to source">
+          <span class="doc-thumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg></span>
+        </a>
+        <figcaption>
+          {{ d.title }}
+          {% if d.document_type %}<span class="source-doc-type">{{ d.document_type }}</span>{% endif %}
+        </figcaption>
+      </figure>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</details>

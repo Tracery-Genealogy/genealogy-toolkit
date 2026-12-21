@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_ec.html" import ec %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Lifespans — {{ site_title }}{% endblock %}
+
+{% set stats = life.stats %}
+{% set maxband = life.bands | map(attribute='count') | max %}
+
+{% block content %}
+<style>
+  /* Branch swatch colors (vault.get_branch_colors) — light + dark. */
+  .lifespans-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %} }
+  [data-theme="dark"] .lifespans-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %} }
+  {% for b in branches %}
+  .lifespans-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="hub-page lifespans-page explore-page panel-host-content life-mode-dist" id="lifespans-page"
+     data-branches='{{ branches | tojson }}'>
+  <h1 class="page-title">
+    {{ icon('lifespans') }}
+    Lifespans
+  </h1>
+  <p class="page-intro">How long the people in this tree lived, measured from birth to death. Every age is worked out from the recorded dates, so an exact age needs two full dates; where only years are known the age is taken to the nearest year, and rougher dates are left out of the count. Because the tree is built mostly from direct ancestors, who by definition lived long enough to have children, these ages skew old and are not a measure of historical life expectancy. Use the view buttons to switch between the spread of ages, the trend across the centuries, and the difference between men and women; the Min age control drops the youngest deaths so you can watch the average move.</p>
+
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="life-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+
+      <div class="life-viewtoggle" role="group" aria-label="View mode">
+        <button type="button" class="life-view-btn active" data-view="dist" aria-pressed="true">Distribution</button>
+        <button type="button" class="life-view-btn" data-view="era" aria-pressed="false">By era</button>
+        <button type="button" class="life-view-btn" data-view="sex" aria-pressed="false">By sex</button>
+      </div>
+
+      {# Minimum-age floor: drop everyone who died younger, then re-average.
+         Single-select, reusing the calendar/timeline type-filter dropdown. #}
+      <div class="cal-typefilter" id="life-minage">
+        <button type="button" class="cal-typefilter-btn" aria-haspopup="true" aria-expanded="false">
+          <span class="cal-typefilter-label">Min age: all</span>
+          {% include "_caret.html" %}
+        </button>
+        <div class="cal-typefilter-panel hidden" role="menu">
+          <button type="button" class="cal-type-opt active" data-min="0" role="menuitemradio" aria-checked="true">All ages</button>
+          {% for m in [15, 20, 30, 40, 50, 60] %}
+          <button type="button" class="cal-type-opt" data-min="{{ m }}" role="menuitemradio" aria-checked="false">{{ m }} and older</button>
+          {% endfor %}
+        </div>
+      </div>
+
+
+      {{ ec(target='.life-view:not([hidden]) .life-row:not(.hidden)') }}
+    </div>
+  </div>
+
+  <p class="explore-summary" id="life-summary">
+    {{ stats.count }} lifespan{{ '' if stats.count == 1 else 's' }} · median {{ stats.median }} · mean {{ stats.mean }}{% if stats.longest %} · longest <a href="{{ stats.longest.url }}" data-panel>{{ stats.longest.name }}</a> at {{ stats.longest.age }}{% endif %} · {{ life.unknown_count }} not yet ageable
+  </p>
+
+  {# ── Distribution + By sex share this container (band rows). The page's
+       life-mode-* class switches the bar between a single fill and an M/F
+       split; lifespans.js recomputes both on every filter. ── #}
+  <div class="life-view life-table" id="life-bands" data-view="dist">
+    {% for band in life.bands %}
+    <details class="life-row" data-lo="{{ band.lo }}" data-hi="{{ band.hi }}"{% if band.count %} open{% endif %}>
+      <summary>
+        <span class="life-summary-row">
+          <span class="life-caret" aria-hidden="true">&#9654;</span>
+          <span class="life-label">{{ band.label }}</span>
+          <span class="life-bar-wrap">
+            <span class="life-bar" title="Everyone in this band">
+              <span class="life-bar-track"><span class="life-bar-fill" style="width: {{ (100 * band.count / maxband) | round(1) if maxband else 0 }}%"></span></span>
+            </span>
+            <span class="life-bar-sex" aria-hidden="true">
+              <span class="life-seg" data-sex="M" title="Men"></span><span class="life-seg" data-sex="F" title="Women"></span>
+            </span>
+          </span>
+          <span class="life-count"><span class="life-n">{{ band.count }}</span></span>
+        </span>
+      </summary>
+      <ul class="life-people">
+        {% for p in band.people %}
+        {{ person_row(p, extra_class='life-person', attrs={'age': p.age, 'born': p.born_year}) }}
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+
+    {# Nobody is dropped: people whose dates are too coarse to age get their own
+       muted bucket, still searchable and clickable. #}
+    <details class="life-row life-unknown-row" data-unknown="1">
+      <summary>
+        <span class="life-summary-row">
+          <span class="life-caret" aria-hidden="true">&#9654;</span>
+          <span class="life-label">Age unknown</span>
+          <span class="life-bar-wrap"><span class="life-unknown-note">dates too incomplete to age</span></span>
+          <span class="life-count"><span class="life-n">{{ life.unknown_count }}</span></span>
+        </span>
+      </summary>
+      <ul class="life-people">
+        {% for p in life.unknown %}
+        {{ person_row(p, extra_class='life-person life-unknown', attrs={'unknown': 1}) }}
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+
+  {# ── By era: average lifespan per birth half-century. ── #}
+  <div class="life-view life-table" id="life-era" data-view="era" hidden>
+    {% for e in life.eras %}
+    <details class="life-row" data-era="{{ e.start }}" open>
+      <summary>
+        <span class="life-summary-row">
+          <span class="life-caret" aria-hidden="true">&#9654;</span>
+          <span class="life-label">{{ e.label }}</span>
+          <span class="life-bar-wrap">
+            <span class="life-bar" title="Average age at death">
+              <span class="life-bar-track"><span class="life-bar-fill" style="width: {{ e.avg }}%"></span></span>
+            </span>
+          </span>
+          <span class="life-count life-era-stat"><span class="life-avg">{{ e.avg }}</span> avg · <span class="life-med">{{ e.median }}</span> med · <span class="life-n">{{ e.count }}</span></span>
+        </span>
+      </summary>
+      <ul class="life-people">
+        {% for p in e.people %}
+        {{ person_row(p, extra_class='life-person', attrs={'age': p.age, 'born': p.born_year}) }}
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </div>
+
+  <div class="life-legend" id="life-sexlegend" hidden>
+    <span class="life-legend-item"><span class="life-swatch" data-sex="M"></span> Men</span>
+    <span class="life-legend-item"><span class="life-swatch" data-sex="F"></span> Women</span>
+  </div>
+
+  <div class="gen-notes life-notes">
+    <p>An age at death needs both a birth and a death date. Where both are full calendar dates the age is exact; where only years are known it is taken to the nearest year; dates given as a range or a rough estimate (before, after, between) are left out. {{ life.unknown_count }} people carry dates too incomplete to age and sit in the "Age unknown" bucket rather than the averages, so the count of everyone still adds up.</p>
+    <p>These lifespans describe the documented people in this tree, not their times. Genealogies climb through direct ancestors, everyone of whom survived to have children, and infants who died young are the least likely to leave a dated record at all, so the young deaths that shaped real historical life expectancy are largely absent here. Read the numbers as "how long the ancestors we can date lived," and treat the rise across the centuries as a soft trend, not a measurement.</p>
+  </div>
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/lifespans.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#lifespans-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#life-search' });</script>
+{% endblock %}

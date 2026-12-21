@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Library — {{ site_title }}{% endblock %}
+{% block content %}
+<div class="hub-page">
+  <h1 class="page-title">
+    {{ icon('research') }}
+    Library
+  </h1>
+  <p class="hub-intro">The records behind the tree, the history around it, and the questions still open.</p>
+  <div class="hub-grid">
+    <a href="/sources" class="hub-card">
+      <span class="hub-card-head">{{ icon('sources', 'hub-card-icon') }}<span class="hub-card-title">Sources</span></span>
+      <span class="hub-card-desc">Documents and records: census returns, vital records, portraits, and archives.</span>
+    </a>
+    <a href="/context" class="hub-card">
+      <span class="hub-card-head">{{ icon('context', 'hub-card-icon') }}<span class="hub-card-title">Context</span></span>
+      <span class="hub-card-desc">Background on surnames, places, communities, migrations, events, and customs.</span>
+    </a>
+    {% if topic_counts.hypotheses %}
+    <a href="/questions" class="hub-card">
+      <span class="hub-card-head">{{ icon('hypotheses', 'hub-card-icon') }}<span class="hub-card-title">Open questions</span></span>
+      <span class="hub-card-desc">What the records don't settle yet: brick walls and claims still being worked out.</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

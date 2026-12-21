@@ -1,0 +1,4 @@
+interface:
+  display_name: "View tree"
+  short_description: "Serve this vault's tree site locally"
+  default_prompt: "Use $view-tree to start the tree site and give me its address."

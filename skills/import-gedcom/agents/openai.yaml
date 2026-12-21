@@ -1,0 +1,4 @@
+interface:
+  display_name: "Import GEDCOM"
+  short_description: "Bring an exported family tree into this vault"
+  default_prompt: "Use $import-gedcom to import my GEDCOM file into this vault."

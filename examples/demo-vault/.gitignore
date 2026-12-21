@@ -1,0 +1,15 @@
+.DS_Store
+*.swp
+*.swo
+*~
+.obsidian/
+__pycache__/
+*.pyc
+
+# Made by .toolkit/workspace/bootstrap.sh, and the assistants' scratch space
+.toolkit
+.claude/
+.agents/
+.agent/
+.codex/
+.build/

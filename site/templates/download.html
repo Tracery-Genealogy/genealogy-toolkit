@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Take a copy — {{ site_title }}{% endblock %}
+{% block content %}
+{# Copies of the tree to take away: the GEDCOM for other genealogy programs and the
+   two text files for AI assistants, plus whatever an extension adds. Linked from
+   Help. #}
+<div class="hub-page help-page download-page">
+  <h1 class="page-title">
+    {{ icon('download') }}
+    Take a copy
+  </h1>
+  <p class="download-lede">Copies of the tree as it stood on <strong>{{ built_on }}</strong>. Download again after an update to get the newest.</p>
+
+  {% for t in slot("download") %}{% include t %}{% endfor %}
+
+  <div class="download-card download-main">
+    <div class="download-body">
+      <h2>Family tree for genealogy programs</h2>
+      <p>A GEDCOM file, the format Ancestry, FamilySearch, MyHeritage, RootsMagic and Gramps all read. It has all {{ "{:,}".format(people) }} people with their dates, places, families, stories and sources. Photos and record images aren’t included, because of image rights.</p>
+    </div>
+    <a class="download-btn" href="/family-tree.ged" download>Download GEDCOM</a>
+  </div>
+
+  <div class="download-card">
+    <div class="download-body">
+      <h2>For AI assistants</h2>
+      <p>The tree as text. Upload a file to an assistant and ask about everyone at once. <em>Family tree</em> is one line per person; <em>Family history</em> adds each person’s facts and story.</p>
+    </div>
+    <div class="download-pair">
+      <a href="/family-tree.md" download>Family tree</a>
+      <a href="/family-history.md" download>Family history</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{# Standardized two-button expand/collapse control (▼ expand all, ▲ collapse all):
+   clicking Expand opens every governed <details> then grays itself out when
+   nothing's left to open; Collapse closes them all and grays out when nothing's
+   left to close. Wired by static/ec.js.
+
+   Declare what it governs with EITHER:
+     ec(target='<CSS selector>')   — page-level: every match, re-read live so it
+                                      respects filter visibility.
+     ec(scope='self-tree' | 'self-branch' | 'self-group' | 'self-sections')
+                                    — resolved relative to the button in ec.js. #}
+{% macro ec(target='', scope='') %}
+<span class="ec-control"{% if target %} data-ec-target="{{ target }}"{% endif %}{% if scope %} data-ec-scope="{{ scope }}"{% endif %}>
+  <button type="button" class="ec-btn ec-expand" title="Expand all" aria-label="Expand all">&#9660;</button>
+  <button type="button" class="ec-btn ec-collapse" title="Collapse all" aria-label="Collapse all">&#9650;</button>
+</span>
+{% endmacro %}
+
+{# Focal-person filter toggle (the crosshair): filters the whole site to this
+   person + their ancestors via ?focal=<slug> (static/focal-filter.js — a single
+   delegated click handler drives every instance, so panel-injected copies need
+   no rescan). Active state and title are kept in sync by FocalFilter.syncButtons. #}
+{% macro focal_btn(slug, name) %}
+<button type="button" class="focal-btn" data-focal-slug="{{ slug }}" data-focal-name="{{ name }}"
+        title="Focus the site on {{ name }} and their ancestors"
+        aria-label="Focus the site on {{ name }} and their ancestors" aria-pressed="false">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="7"/>
+    <line x1="12" y1="2" x2="12" y2="5"/>
+    <line x1="12" y1="19" x2="12" y2="22"/>
+    <line x1="2" y1="12" x2="5" y2="12"/>
+    <line x1="19" y1="12" x2="22" y2="12"/>
+    <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+{% endmacro %}
+
+{# "Mark as read" toggle: marks every person in its scope seen, then flips to the inverse — when the
+   whole scope is already read it shows the eye-off "mark unread" action. One button, two states
+   (data-mr-state, driven by mark-read.js); the eye and eye-off icons both ship, CSS shows one per
+   state. mark-read.js fills in the title/aria-label from `label` ("Mark <label> as read/unread").
+   Declare scope with ONE of:
+     mark_read(target='<CSS selector>')          — containers whose person links are swept (live).
+     mark_read(scope='self-branch'|'self-section'|'self-subtree')  — resolved relative to the button.
+     mark_read(slug='<person-slug>')             — a single person.
+   Optional: cls adds extra classes.
+   Hidden everywhere while "Track who I've read" is off (settings.js). #}
+{% macro mark_read(target='', scope='', slug='', label='this tree', cls='') %}
+<button type="button" class="mr-btn{% if cls %} {{ cls }}{% endif %}" data-mr-state="unread" data-mr-label="{{ label }}"{% if target %} data-mr-target="{{ target }}"{% endif %}{% if scope %} data-mr-scope="{{ scope }}"{% endif %}{% if slug %} data-mr-slug="{{ slug }}"{% endif %} title="Mark {{ label }} as read" aria-label="Mark {{ label }} as read">
+  <svg class="mr-ic mr-ic-markread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+  <svg class="mr-ic mr-ic-markunread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+    <line x1="1" y1="1" x2="23" y2="23"/>
+  </svg>
+</button>
+{% endmacro %}

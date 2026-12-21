@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_ec.html" import ec %}
+{% from "_person_row.html" import person_row %}
+
+{% block title %}Attributes — {{ site_title }}{% endblock %}
+
+{% block content %}
+<style>
+  .attributes-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.light }}; {% endfor %} }
+  [data-theme="dark"] .attributes-page { {% for b, c in branch_colors.items() %}--branch-{{ b }}: {{ c.dark }}; {% endfor %} }
+  {% for b in branches %}
+  .attributes-page .name-bar[data-branch="{{ b }}"],
+  .attributes-page .bearer-swatch[data-branch="{{ b }}"] { background: var(--branch-{{ b }}); }
+  {% endfor %}
+</style>
+
+<div class="panel-split">
+<div class="hub-page attributes-page explore-page panel-host-content" id="attributes-page" data-branches='{{ branches | tojson }}'>
+  <h1 class="page-title">
+    {{ icon('attributes') }}
+    Attributes
+  </h1>
+  <p class="page-intro">Ancestors who carried a curated distinction &mdash; war service, public office, and the like. Each row counts the people who bear a tag, with a bar per family; expand a row to see them, oldest first, each marked with a colored square for their branch. Use the Filter in the top bar to narrow to a single line.</p>
+
+  {% if attributes.groups %}
+  <div class="sticky-toolbar">
+    <div class="explore-toolbar">
+      <input id="attributes-search" class="search-input" type="search"
+             placeholder="Search names…" autocomplete="off">
+      {{ ec(target='.attributes-row:not(.hidden)') }}
+    </div>
+  </div>
+  <div class="explore-summary" id="attributes-summary"></div>
+
+  {% for group in attributes.groups %}
+  <section class="names-group attributes-group" data-group="{{ group.key }}">
+    <h3 class="names-group-head"><span class="ng-label">{{ group.label }}</span></h3>
+    {% for t in group.tags %}
+    <details class="attributes-row" data-tag="{{ t.slug }}">
+      <summary>
+        <span class="attributes-summary">
+          {{ [t.slug] | tag_badges }}
+          <span class="attributes-title">{{ t.title }}</span>
+        </span>
+        <span class="name-bars">{% for b in branches %}<span class="name-bar" data-branch="{{ b }}" title="{{ b }}"></span>{% endfor %}</span>
+        <span class="name-count"></span>
+      </summary>
+      <ul class="attributes-people">
+        {% for p in t.people %}
+        {{ person_row(p, paired=p.paired, suffix=('spouse' if p.paired else '')) }}
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="topics-empty">No one is tagged yet.</p>
+  {% endif %}
+</div>
+{% include "_person_panel.html" %}
+</div>
+
+<script src="/static/bars.js?v={{ asset_v }}"></script>
+<script src="/static/attributes.js?v={{ asset_v }}"></script>
+<script>window.initPersonPanel({ clickRoot: '#attributes-page', split: '.panel-split' });</script>
+<script>initFullTextSearch({ input: '#attributes-search' });</script>
+{% endblock %}

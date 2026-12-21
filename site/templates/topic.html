@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_ec.html" import ec %}
+
+{% set CATEGORY_LABELS = {'surname': 'Surname', 'place': 'Place', 'community': 'Community', 'migration': 'Migration', 'event': 'Event', 'customs': 'Customs', 'reference': 'Reference', 'other': 'Other'} %}
+{% set accent = 'hypothesis' if note.section == 'hypothesis' else (note.category or 'context') %}
+
+{% block title %}{{ note.title }} — {{ site_title }}{% endblock %}
+
+{% block content %}
+
+<div class="source-page topic-page topic-page--{{ accent }}" data-lb-gallery>
+  {% if '<details' in note.body_html or note.documents %}
+  <div class="person-page-actions">
+    {{ ec(target='.topic-page .body-section') }}
+  </div>
+  {% endif %}
+  <nav class="breadcrumb">
+    {% if note.section == 'hypothesis' %}<a href="/questions">Open questions</a>{% else %}<a href="/context">Context</a>{% endif %}
+    <span class="crumb-sep">›</span>
+    <span>{{ note.title }}</span>
+  </nav>
+
+  <h1 class="person-name">{{ note.title }}</h1>
+
+  <div class="person-meta">
+    {% if note.section == 'hypothesis' %}
+    <span class="topic-type-chip topic-type-chip--hypothesis">Open question</span>
+    {% if note.status %}<span class="topic-status topic-status--{{ note.status }}">{{ note.status | replace('_', ' ') }}</span>{% endif %}
+    {% else %}
+    <span class="topic-type-chip topic-type-chip--{{ note.category or 'context' }}">{{ CATEGORY_LABELS.get(note.category, 'Context') }}</span>
+    {% endif %}
+    {% if note.evidence_tier %}{{ note.evidence_tier | tier_marker(label=True) }}{% endif %}
+    {% if note.period %}<span class="person-dates">{{ note.period }}</span>{% endif %}
+    {% if note.region %}{{ note.region | region_badges }}{% endif %}
+  </div>
+
+  {% if note.cover %}
+  <a class="topic-cover" href="{{ note.cover.note_url }}" data-lb
+     data-lb-full="{{ note.cover.src_url }}" data-lb-title="{{ note.cover.title }}" data-lb-note="{{ note.cover.note_url }}"
+     title="{{ note.cover.title }} — view">
+    <img src="{{ note.cover.src_url }}" alt="{{ note.cover.title }}">
+  </a>
+  {% endif %}
+
+  {% if note.people %}
+  <p class="source-backlinks">Referenced by:
+    {% for p in note.people %}<a href="{{ p.url }}">{{ p.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+
+  {% if note.section == 'hypothesis' and (note.points_for or note.points_against or note.deciding_record) %}
+  <div class="hypothesis-summary">
+    {% if note.points_for %}
+    <div class="hyp-box hyp-box--for">
+      <h3>For</h3>
+      <ul>{% for e in note.points_for %}<li>{{ e | safe }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if note.points_against %}
+    <div class="hyp-box hyp-box--against">
+      <h3>Against</h3>
+      <ul>{% for e in note.points_against %}<li>{{ e | safe }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if note.deciding_record %}
+    <div class="hyp-box hyp-box--decisive">
+      <h3>Deciding record</h3>
+      <p>{{ note.deciding_record | safe }}</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% for t in slot("topic_end") %}{% include t %}{% endfor %}
+
+  <div class="person-body">
+    {{ note.body_html | safe }}
+  </div>
+
+  {% if note.documents %}
+  {% with documents = note.documents %}{% include "_media_strip.html" %}{% endwith %}
+  {% endif %}
+
+  {% if note.references %}
+  <details class="body-section sources-section">
+    <summary>Sources</summary>
+    <div class="body-section-content">
+      {% with references = note.references %}{% include "_references.html" %}{% endwith %}
+    </div>
+  </details>
+  {% endif %}
+</div>
+
+{% endblock %}

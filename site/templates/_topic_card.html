@@ -1,0 +1,44 @@
+{# One topic-note card: a clickable card styled like a source-doc card with a
+   left-accent border. Identifying tags sit in an EYEBROW row above the title:
+   the category/type chip, and the note's branch (full-name pills in card view,
+   colored squares in list view). The pane's data-group hides whichever the
+   current grouping already states (chip under "By category", branch under "By
+   branch"), so what's left above the title is the non-redundant identity.
+   Used by the person-page "Related topics" section (plain form) and the Research
+   page (research=True: adds a cover thumbnail — or an aligned placeholder in list
+   view — a preview, a people count, and the data-* attributes research.js filters
+   and regroups on). Redundant marks hide by group axis via the pane's data-group
+   (see style.css). #}
+{% from "_icons.html" import icon %}
+{% macro topic_card(t, research=False) %}
+{% set accent = 'hypothesis' if t.section == 'hypothesis' else (t.category or 'context') %}
+<a href="{{ t.note_url }}" class="source-doc-card topic-card topic-card--{{ accent }}{% if research %} research-card{% endif %}"
+   {%- if research %} data-key="{{ t.stem }}" data-sort="{{ t.title | lower }}" data-branch="{{ t.branches | join('|') }}" data-people="{{ t.people_public | join('|') }}" data-category="{{ t.category }}" data-status="{{ t.status }}" data-regions="{{ t.region_keys }}" data-start="{{ t.start_year }}"{% endif %}>
+  <span class="topic-card-body">
+    <span class="topic-card-eyebrow">
+      {% if research and t.branches %}<span class="topic-branch-swatches">{% for b in t.branches %}<span class="fname-swatch" data-branch="{{ b }}" title="{{ b }}"></span>{% endfor %}</span>{% endif %}
+      {% if t.section == 'hypothesis' %}
+      <span class="topic-type-chip topic-type-chip--hypothesis">Open question</span>
+      {% else %}
+      <span class="topic-type-chip topic-type-chip--{{ t.category or 'context' }}">{{ {'surname': 'Surname', 'place': 'Place', 'community': 'Community', 'migration': 'Migration', 'event': 'Event', 'customs': 'Customs', 'reference': 'Reference', 'other': 'Other'}.get(t.category, 'Context') }}</span>
+      {% endif %}
+      {% if research %}{% for b in t.branches %}{{ b | branch_tag }}{% endfor %}{% endif %}
+    </span>
+    {# Thumb sits after the eyebrow so the card-view float starts at the title
+       line, not the top; in list view it's reordered to the far left (see CSS). #}
+    {% if research %}
+    {%- if t.cover %}<img class="research-thumb" src="{{ t.cover.src_url }}" alt="" loading="lazy">
+    {%- else %}<span class="research-thumb research-thumb--placeholder" aria-hidden="true">{{ icon('context', cls='thumb-ph-icon') }}</span>{% endif %}
+    {% endif %}
+    <span class="source-doc-link source-doc-title">{{ t.title }}</span>
+    {% if research and t.preview %}<span class="research-preview">{{ t.preview }}</span>{% endif %}
+    <span class="topic-card-meta">
+      {% if t.section == 'hypothesis' and t.status %}<span class="topic-status topic-status--{{ t.status }}">{{ t.status | replace('_', ' ') }}</span>{% endif %}
+      {% if t.period %}<span class="topic-period">{{ t.period }}</span>{% endif %}
+      {% if t.evidence_tier %}{{ t.evidence_tier | tier_marker }}{% endif %}
+      {% if research and t.region %}{{ t.region | region_badges }}{% endif %}
+      {% if research and t.people_public %}<span class="topic-people-count">{{ t.people_public | length }} {{ 'person' if t.people_public | length == 1 else 'people' }}</span>{% endif %}
+    </span>
+  </span>
+</a>
+{% endmacro %}

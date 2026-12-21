@@ -1,0 +1,37 @@
+# The tree site's default theme: warm paper and an oxblood accent.
+#
+# The design itself (layout, type, rules) is the toolkit's; a theme sets only what
+# makes a site its own: colors, fonts and logos. A vault uses another by naming its
+# folder in the site config ([site].theme, relative to the config). The folder holds
+# a theme.toml like this one, and any of these optional files, picked up by name and
+# served at /theme/<file>:
+#
+#   logo.svg or logo.png    shown in the topbar
+#   mark.svg                a one-colour mark drawn in currentColor, inlined in the
+#                           topbar instead of the logo, so it takes the text colour in
+#                           light and dark
+#   fonts.css and fonts/    web fonts; [fonts] below names the families
+#   favicon.ico, favicon.svg, favicon-dark.svg, apple-touch-icon.png
+
+# Light colors; [colors.dark] is used when the visitor's device is in dark mode.
+# Keep every text color at 4.5:1 or better against the background.
+[colors]
+bg = "#f6f1e9"       # page background (paper)
+ink = "#2b211b"      # text, links and controls
+muted = "#75685e"    # secondary text
+line = "#e4d9cb"     # hairline rules and borders
+accent = "#7a2e2a"   # the short rule under titles, when there is no ornament
+ornament = "#b0884f" # the short rule under titles (never text)
+
+[colors.dark]
+bg = "#1b1613"
+ink = "#efe6dc"
+muted = "#ad9f92"
+line = "#3a312a"
+accent = "#d08a7e"
+ornament = "#c49a5e"
+
+# Optional web fonts, with fonts.css beside this file:
+# [fonts]
+# serif = "'Libre Baskerville', Georgia, serif"
+# sans = "'Inter', system-ui, sans-serif"

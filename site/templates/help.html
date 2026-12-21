@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Help — {{ site_title }}{% endblock %}
+{% block content %}
+{# Plain help for anyone reading the tree: getting around, what the markers mean,
+   how living relatives show, and where to take a copy.
+   Linked from the gear menu and the footer. #}
+<div class="hub-page help-page">
+  <h1 class="page-title">
+    {{ icon('about') }}
+    Help
+  </h1>
+
+  <h2>Getting around</h2>
+  <ul>
+    <li><strong>Tree</strong> is the home page: everyone in the family history, generation by generation. Tap a name to open that person's page.</li>
+    <li><strong>Explore</strong> looks at the whole family in other ways: names, a timeline, birthdays, generations, places, and lifespans.</li>
+    <li><strong>Library</strong> holds the records behind the tree, background on places and times, and the questions still open.</li>
+    <li><strong>Filter</strong>, at the top right, narrows every page to one family, men or women, some generations, or some places. Clear it to see everyone again.</li>
+    <li><strong>Search</strong> on the Tree page finds anyone by name.</li>
+  </ul>
+
+  <h2>Reading a person's page</h2>
+  <p>A page starts with the facts (born, married, died), then tells the person's story. The small numbers in the text point to the sources listed at the bottom: the records each fact comes from. Tap a source to see the record itself.</p>
+
+  <h2>How sure we are</h2>
+  <p>Every fact is only as good as its records, so the tree says how sure it is.</p>
+  <ul class="help-key">
+    <li>{{ 'confirmed' | tier_marker }} <strong>Confirmed:</strong> settled by records that agree.</li>
+    <li>{{ 'probable' | tier_marker }} <strong>Probable:</strong> very likely, but not yet proven.</li>
+    <li>{{ 'uncertain' | tier_marker }} <strong>Uncertain:</strong> a lead still being checked.</li>
+  </ul>
+  <p>The lines joining a person to their parents are colored the same way. The tree's <strong>View</strong> menu has the full marker key, and can turn the markers off.</p>
+
+  <h2>Living relatives</h2>
+  <p>People who may still be living appear by name only, with no dates, story or records, to protect their privacy. Some are left out entirely.</p>
+
+  <h2>Take a copy</h2>
+  <p>Download the tree for Ancestry, FamilySearch, and other genealogy programs, or as text for an AI assistant, on the <a href="/download">Take a copy</a> page.</p>
+  {% for t in slot("help_end") %}{% include t %}{% endfor %}
+</div>
+{% endblock %}

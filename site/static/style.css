@@ -1,0 +1,5179 @@
+:root {
+  /* The page colors here (surfaces, text, links) are fallbacks: the site's theme
+     sets them from its theme.toml (app.theme_css, inlined after this file), with
+     links and controls in ink, since on these pages color is kept for meaning. */
+  color-scheme: light;
+  --topbar-h: 56px;
+  --topbar-control-h: 2rem;  /* every boxed control in the topbar: branch filter, Share, account */
+  --compact-bar-h: 2.9rem;   /* fixed height of the pinned person compact bar */
+  --page-wide: 1400px;       /* cap for "full-width" pages (tree/person/explore/research) */
+  /* surfaces */
+  --bg:              #fefdfb;   /* main pages — very subtle warm off-white */
+  --surface:         #f6f2eb;   /* cards (source cards, header, family-connections) */
+  --border:          #e7e2d8;   /* warm grey */
+  --highlight:       #efe9de;   /* selected tree row */
+  /* text */
+  --text:            #1b1a18;   /* near-black, barely warm */
+  --text-muted:      #645f58;   /* neutral-warm grey */
+  --extlink:         #908a80;   /* external ref links (Behind the Name etc.) — lighter than text */
+  /* accent */
+  --accent:          #8a6c3c;   /* muted gold — controls (active/hover) */
+  --link:            #8a6c3c;   /* links share the accent gold */
+  --link-hover:      #7d6133;   /* subtle shift on hover */
+  --link-underline:  rgba(138,108,60,0.32);
+  --link-seen:       #908a80;   /* already-viewed people — faded warm gray, recedes */
+  --link-seen-underline: rgba(144,138,128,0.28);
+  /* ancestry (warm) / descendants (cool) — muted off-whites */
+  --anc-card:        #f4f3f1;
+  --anc-line:        rgba(168,110,90,0.40);
+  --anc-accent:      rgba(168,110,90,0.55);
+  --desc-card:       #eef1f5;
+  --desc-line:       rgba(90,120,150,0.40);
+  --desc-accent:     rgba(90,120,150,0.55);
+  /* green "born" accent, reused by the calendar/timeline born pills */
+  --tier-strong:     #3d7550;
+  --tier-strong-bg:  #dfe6d6;
+  /* evidence-signal meter — filled bars are colored by tier (green→red); off bars stay neutral */
+  --tier-bar-strong:      #3d7550;  /* green  */
+  --tier-bar-moderate:    #b0832a;  /* amber  */
+  --tier-bar-speculative: #a3402f;  /* red    */
+  --tier-meter-on:   #5f5a52;
+  --tier-meter-off:  #d3ccbd;
+  /* research-status ring dots (frontier flag, separate scale from evidence tiers) */
+  --rs-active:     #33598f;   /* blue   — active lead, a concrete next step exists */
+  --rs-open:       #3d7550;   /* green  — open, leads available, not yet worked */
+  --rs-stalled:    #84620e;   /* yellow — stalled, needs a new angle */
+  --rs-exhausted:  #a0501e;   /* orange — nearly exhausted, long odds */
+  --rs-brick-wall: #a3402f;   /* red    — brick wall, the line ends here */
+  /* Person-status model palette. One master hue
+     set feeds the parent-edge lines, the extension markers, and the profile meter.
+     Deliberately NON-linear: cool = searching, warm-good = solid, warm-bad = trouble.
+     Map tints (madder, rust, ochre, verdigris, indigo, plum) rather than screen
+     primaries, so the meaning sits on paper; each is 4.5:1 or better as text. */
+  --st-gray:   #736e65;
+  --st-brown:  #7a5230;
+  --st-red:    #a3402f;
+  --st-purple: #7b4a80;
+  --st-blue:   #33598f;
+  --st-orange: #a0501e;
+  --st-yellow: #84620e;
+  --st-green:  #3d7550;
+  /* Obsidian callouts (> [!note] etc.): per-type accent bar / tint / title color */
+  --callout-note-bar:        #33598f;
+  --callout-note-bg:         rgba(51,89,143,0.06);
+  --callout-note-title:      #33598f;
+  --callout-important-bar:   #a3402f;
+  --callout-important-bg:    rgba(163,64,47,0.06);
+  --callout-important-title: #a3402f;
+  --callout-warning-bar:     #b0832a;
+  --callout-warning-bg:      rgba(176,131,42,0.08);
+  --callout-warning-title:   #84620e;
+  /* fonts */
+  --font-sans:       ui-sans-serif, system-ui, sans-serif;
+  --font-serif:      Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+}
+a:hover { color: var(--link-hover); text-decoration-color: var(--link-hover); }
+/* People you've already viewed (tracked client-side in seen.js) read muted. */
+a.seen { color: var(--link-seen); text-decoration-color: var(--link-seen-underline); }
+a.seen:hover { color: var(--link-hover); text-decoration-color: var(--link-hover); }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+}
+.site-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.site-title:hover { color: var(--accent); }
+
+/* ── Top bar ─────────────────────────────────────────────────────────────── */
+
+.topbar {
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: var(--topbar-h);
+  display: grid;
+  /* minmax(0, 1fr) lets the side zones shrink below their content's min-content so a
+     squeezed window truncates the filter/wordmark instead of overflowing the center. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.25rem;
+}
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.topbar-left { gap: 0.6rem; }
+/* Stretch to fill the grid track (the default) and align content with flex
+   justify-content, rather than justify-self:start/end which would content-size the
+   zone and let a wide filter overflow across the centered nav. */
+.topbar-left { justify-content: flex-start; }
+.topbar-right { justify-content: flex-end; }
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: center;
+}
+/* Logo, then the family's name: two links, left-aligned. The name links home
+   (or, on the host with several trees, is the tree switcher, below). The name is
+   set line-height 1 and nudged down a hair so its capitals and lowercase sit
+   centered on the logo rather than the line box's empty ascent above them. */
+.topbar-logo { display: flex; flex-shrink: 0; }
+.topbar-logo-img { height: 28px; width: auto; display: block; }
+.topbar-mark { height: 28px; width: 28px; display: block; color: var(--text); }
+.topbar-name { display: flex; min-width: 0; text-decoration: none; }
+.topbar-brand {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding-top: 0.08em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.topbar-name:hover .topbar-brand { text-decoration: underline 1px var(--link-underline); text-underline-offset: .2em; }
+/* Nav links are quiet text; the current page's is ink, underlined with the
+   theme's ornament rule. */
+.topbar-btn {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.topbar-btn:hover { color: var(--text); }
+.topbar-btn.active {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px var(--ornament);
+  text-underline-offset: 0.55em;
+}
+
+/* Desktop shows navigation inline; phones open it from the hamburger. */
+.nav-menu-links { display: flex; align-items: center; gap: 0.4rem; }
+.nav-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.nav-menu-btn:hover, .nav-menu-btn[aria-expanded="true"] { background: var(--highlight); }
+
+/* Shared dropdown-trigger caret (templates/_caret.html): one stroked SVG chevron
+   used by every dropdown button on the site, em-sized so it tracks each button's
+   font. Spacing comes from the button's flex gap, never a literal space. */
+.dd-caret {
+  width: 0.62em;
+  height: 0.38em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
+
+/* Two-level nav: the Details / Research parents are links to their hub page that
+   also reveal a dropdown of sub-pages on hover or keyboard focus (desktop). The
+   ::after bridge keeps the hover alive across the small gap to the popover. */
+.nav-group { position: relative; display: inline-flex; }
+.nav-parent { display: inline-flex; align-items: center; gap: 0.3rem; }
+.nav-group:hover .nav-parent, .nav-group:focus-within .nav-parent { color: var(--text); }
+.nav-group::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 8px; }
+.nav-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  min-width: 9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.35rem;
+  z-index: 215;
+}
+.nav-group:hover .nav-dropdown, .nav-group:focus-within .nav-dropdown { display: flex; }
+.nav-dropdown a {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.32rem 0.6rem;
+  white-space: nowrap;
+}
+.nav-dropdown a:hover { color: var(--accent); background: var(--border); }
+.nav-dropdown a.active { color: var(--accent); background: var(--border); font-weight: 600; }
+
+/* A one-family title page names the whole tree it belongs to, quietly. */
+.home-head[hidden] { display: none; }
+.home-title-part {
+  display: block; margin-top: 0.35rem; font-family: var(--font-sans); font-size: 0.8rem;
+  color: var(--text-muted); letter-spacing: 0.02em;
+}
+
+/* ── Site-wide Filter (top bar) ──────────────────────────────────────────────
+   One button opening every "who's shown" choice (templates/_filter_menu.html,
+   static/lens.js); the count says how many dimensions are on. The Showing line
+   (.lens-bar) heads the page content while anything is on. */
+.lens-menu { position: relative; display: flex; }
+.lens-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; box-sizing: border-box;
+  height: var(--topbar-control-h); padding: 0 0.7rem;
+  font-family: var(--font-sans); font-size: 0.8rem; white-space: nowrap;
+  color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+}
+.lens-btn:hover, .lens-btn[aria-expanded="true"] { color: var(--text); border-color: var(--accent); }
+.lens-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.lens-count {
+  min-width: 1.1rem; height: 1.1rem; padding: 0 0.3rem; box-sizing: border-box; border-radius: 0.55rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; background: var(--accent); color: var(--bg);
+}
+.lens-count[hidden] { display: none; }
+.lens-panel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 215;
+  width: 22rem; max-height: calc(100dvh - var(--topbar-h) - 1rem); overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); padding: 0.75rem 0.85rem 0.6rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.lens-panel.hidden { display: none; }
+.lens-section { padding-bottom: 0.65rem; }
+.lens-section + .lens-section { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+.lens-section[hidden] { display: none; }
+.lens-head {
+  font: italic 400 0.85rem/1.3 var(--font-serif); color: var(--text-muted);
+  margin: 0 0 0.4rem;
+}
+.lens-sub { font-size: 0.72rem; color: var(--text-muted); margin: 0.45rem 0 0.25rem; }
+.lens-opts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.lens-opts + .lens-opts { margin-top: 0.3rem; }
+.lens-opts-gens .lens-opt-text { min-width: 1.9rem; justify-content: center; padding: 0.15rem 0.45rem; }
+.lens-opt { display: inline-flex; align-items: center; cursor: pointer; font-size: 0.8rem; }
+.lens-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.lens-opt > span { outline: 1px solid transparent; outline-offset: 1px; }
+.lens-opt-text {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted);
+}
+.lens-opt:hover .lens-opt-text { color: var(--text); border-color: var(--text-muted); }
+.lens-opt input:checked + .lens-opt-text { color: var(--text); border-color: var(--accent); background: var(--highlight); font-weight: 600; }
+/* Attribute and region options keep their own pill colors; checked ones get a ring,
+   unchecked ones fade so the choice reads at a glance. */
+.lens-opt input:not(:checked) + .tag-badge,
+.lens-opt input:not(:checked) + .region-badge { opacity: 0.55; }
+.lens-opt:hover input:not(:checked) + .tag-badge,
+.lens-opt:hover input:not(:checked) + .region-badge { opacity: 0.85; }
+.lens-opt input:checked + .tag-badge,
+.lens-opt input:checked + .region-badge { outline-color: var(--accent); }
+.lens-opt input:focus-visible + span { outline: 2px solid var(--accent); }
+.lens-focal-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 600; }
+.lens-note { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--text-muted); }
+.lens-focal-clear, .lens-clear-all, .lens-bar-clear, .lens-copy {
+  background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 0.78rem;
+  color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px;
+}
+.lens-focal-clear:hover, .lens-clear-all:hover, .lens-bar-clear:hover, .lens-copy:hover { color: var(--accent); }
+.lens-foot { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+
+.lens-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  margin: 0 0 1rem; font-size: 0.8rem; color: var(--text-muted);
+}
+.lens-bar[hidden] { display: none; }
+.lens-bar-label { margin-right: 0.15rem; }
+.lens-chip {
+  display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.1rem 0.25rem 0.1rem 0.6rem;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+}
+.lens-chip-family { display: inline-flex; align-items: center; gap: 0.35rem; }
+.lens-chip-x {
+  background: none; border: 0; cursor: pointer; color: var(--text-muted);
+  font-size: 0.95rem; line-height: 1; padding: 0 0.25rem;
+}
+.lens-chip-x:hover { color: var(--accent); }
+.lens-bar-clear { margin-left: 0.25rem; }
+.lens-bar-note { font-style: italic; margin-left: 0.25rem; }
+.lens-notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+  margin: 0.5rem 0 0.75rem; padding: 0.5rem 0.8rem; font-size: 0.85rem; background: var(--highlight);
+}
+.lens-notice-action {
+  background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--text);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.lens-notice-action:hover { color: var(--accent); }
+/* Rows outside the Filter on pages about that very dimension (Generations,
+   Attributes, Regions): kept in place, dimmed. */
+.lens-out { opacity: 0.4; }
+.lens-out:hover { opacity: 0.7; }
+.lens-row-btn {
+  margin-left: 0.4rem; width: 1.6rem; height: 1.6rem; flex: none;
+  display: inline-grid; place-items: center; padding: 0; cursor: pointer;
+  background: none; border: 1px solid transparent; color: var(--text-muted); opacity: 0;
+}
+summary:hover > .lens-row-btn, .lens-row-btn:focus-visible, .lens-row-btn.active { opacity: 1; }
+.lens-row-btn:hover { color: var(--accent); border-color: var(--border); }
+.lens-row-btn.active { color: var(--accent); border-color: var(--accent); }
+@media (hover: none) { .lens-row-btn { opacity: 0.7; } }
+
+/* Keep identity and view controls in one line on small screens. */
+@media (max-width: 720px) {
+  .topbar { display: flex; gap: 0.25rem; padding: 0 0.6rem; }
+  .topbar-left { flex: 1 1 auto; gap: 0.35rem; }
+  .topbar-right { flex: 0 0 auto; }
+  .topbar-logo { align-items: center; justify-content: center; min-width: 44px; height: 44px; }
+  .topbar-logo-img { max-width: 44px; object-fit: contain; }
+  .topbar-brand { font-size: 1.05rem; }
+  .topbar-center { flex-shrink: 0; }
+  .nav-menu-btn { display: inline-flex; }
+  .lens-menu { position: static; }
+  .lens-btn { height: 44px; padding: 0 0.5rem; background: transparent; border-color: transparent; }
+  .lens-btn-label { display: none; }
+  .lens-panel { top: 100%; right: 0.6rem; left: 0.6rem; width: auto; max-height: calc(100dvh - var(--topbar-h)); }
+  .lens-opt { min-height: 34px; }
+  .nav-menu-links {
+    position: absolute;
+    top: 100%;
+    right: 0.6rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+    width: min(18rem, calc(100% - 1.2rem));
+    max-height: calc(100vh - var(--topbar-h));
+    max-height: calc(100dvh - var(--topbar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.4rem;
+    z-index: 210;
+  }
+  .nav-menu-links:not(.open) { display: none; }
+  /* Always-expanded hierarchy: top-level pages (Tree/Explore/Research) read as bold,
+     left-aligned heading rows (not pills); their children indent under a left rail. */
+  .nav-menu-links .topbar-btn {
+    display: block; text-align: left; white-space: nowrap;
+    font-weight: 600; font-size: 0.95rem;
+    border: none; background: transparent; padding: 0.45rem 0.5rem;
+  }
+  /* Nested groups (Explore / Research) stack their sub-links indented beneath the
+     parent instead of using the desktop hover popover. */
+  .nav-menu-links .nav-group { flex-direction: column; align-items: stretch; width: 100%; margin-bottom: 0.15rem; }
+  .nav-group::after { content: none; }
+  .nav-parent { justify-content: flex-start; }
+  /* Children always visible, so the parent's expand caret is meaningless here. */
+  .nav-menu-links .nav-parent .dd-caret { display: none; }
+  .nav-menu-links .nav-dropdown {
+    display: flex; position: static; transform: none;
+    background: transparent;
+    border: none; border-left: 1px solid var(--border);
+    min-width: 0; margin: 0.05rem 0 0 0.7rem; padding: 0 0 0.1rem 0.7rem; gap: 0.05rem;
+  }
+  .nav-menu-links .nav-dropdown a { text-align: left; font-size: 0.85rem; color: var(--text-muted); padding: 0.39rem 0.5rem; }
+  .nav-menu-links .nav-dropdown a.active { color: var(--accent); }
+}
+
+/* ── Evidence signal meter ───────────────────────────────────────────────── */
+
+/* Evidence-signal strength as a small 3-bar meter (more bars = stronger). Monochrome
+   on purpose: signal is ordinal, so it reads as quantity and no longer competes on hue
+   with the branch chips or the research-status rings. */
+.tier-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 9px;
+  margin-right: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.tier-meter i {
+  width: 3px;
+  background: var(--tier-meter-off);
+}
+.tier-meter i:nth-child(1) { height: 5px; }
+.tier-meter i:nth-child(2) { height: 7px; }
+.tier-meter i:nth-child(3) { height: 9px; }
+/* status_profile: confirmed=green (3 bars), probable=yellow (2), uncertain=orange (1).
+   Orange, not red — red is reserved for alarms (brick_wall edges, review problems). */
+.tier-meter-confirmed i                   { background: var(--st-green); }
+.tier-meter-probable i:nth-child(-n+2)    { background: var(--st-yellow); }
+.tier-meter-uncertain i:nth-child(1)      { background: var(--st-orange); }
+.tier-meter-blank i { visibility: hidden; }
+
+/* Bars + word as one inline-flex unit (person page + side panel meta rows), so
+   the surrounding flex `gap` can't split them. Mirrors .edge-pair. */
+.tier-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tier-marker .tier-meter { margin-right: 0; }
+.tier-text {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.tier-text-confirmed   { color: var(--st-green); }
+.tier-text-probable    { color: var(--st-yellow); }
+.tier-text-uncertain   { color: var(--st-orange); }
+
+/* Marker key on the home tree (signal + status; branch is covered by the top
+   branch filter). Built from the real marks so it always matches the live look.
+   Hidden until the topbar's "Key" chip asks for it, so it costs the tree no
+   vertical space by default — and because it is opt-in it earns panel chrome
+   rather than sitting as loose text. A two-column grid (dimension label, then
+   that dimension's chips) keeps each group on its own line instead of letting
+   all three wrap-mingle into one ragged block. */
+.tree-legend {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 0.85rem;
+  margin: 0.1rem 0 0.9rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+/* display:grid would otherwise beat the hidden attribute. */
+.tree-legend[hidden] { display: none; }
+.tree-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.85rem;
+}
+.tree-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.tree-legend .tier-meter { margin-right: 0; }
+
+/* ── Parent-edge lines (status_mother / status_father) ────────────────────────
+   Every parent edge renders as a colored descending line. A linked parent gets a
+   colored elbow from the tree spine to its row (.edge-* on the node); an unlinked
+   frontier parent gets a dead-end stub on the child's row (.edge-stub). One hue
+   set, so a single field speaks one visual language across both phases. */
+.edge-unassessed { --edge-color: var(--st-gray); }
+.edge-brick_wall { --edge-color: var(--st-red); }
+.edge-stalled    { --edge-color: var(--st-purple); }
+.edge-open       { --edge-color: var(--st-blue); }
+.edge-disputed   { --edge-color: var(--st-orange); }
+.edge-probable   { --edge-color: var(--st-yellow); }
+.edge-confirmed  { --edge-color: var(--st-green); }
+
+/* THE elbow. One shape for the whole parent-edge family, at one size, so the tree
+   connector, the header pair, the vitals badge and the legend are the same mark:
+   .edge-stub (tree rows + header pair) and .edge-swatch (vitals badge + legend).
+   Arms point up and right, which is what makes it read as a line arriving from the
+   parent above — never rotate or flip it. */
+.edge-stub,
+.edge-swatch {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border-left: 1.5px solid var(--edge-color, var(--st-gray));
+  border-bottom: 1.5px solid var(--edge-color, var(--st-gray));
+  border-bottom-left-radius: 1.5px;
+}
+
+/* Dead-end stubs for an unlinked frontier parent: tiny └ elbows (echoing the
+   tree-view joints) stacked vertically — father on top, mother on bottom. One or
+   two per row; inline so they never collide with sibling rows. */
+.edge-stubs {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  margin: 0 2px 0 5px;
+  vertical-align: middle;
+  align-self: center;   /* the tree row is baseline-aligned; center the stacked elbows */
+}
+/* Both parent edges as one unit in the person header's status group, after the
+   tier meter (vault.edge_pair_marker) — the elbows stacked
+   father-over-mother exactly like .edge-stubs, then the word(s). One inline-flex
+   unit so the meta row's flex `gap` can't split the glyph from its word (mirrors
+   .tier-marker). */
+.edge-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.edge-pair-elbows {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.edge-word {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--edge-color, var(--st-gray));
+}
+.edge-pair-sep {
+  margin: 0 0.18rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+/* `unassessed` is the default on most files, so the pair stays deliberately quiet
+   there rather than shouting a non-signal. It still renders: nothing in this group
+   ever vanishes. */
+.edge-pair-elbows .edge-unassessed { opacity: 0.5; }
+.edge-word.edge-unassessed { color: var(--text-muted); opacity: 0.8; }
+
+/* The same elbow + word under the Mother/Father label in the vitals grid
+   (vault.edge_badge_html): display:flex makes it block-level, so it drops onto
+   its own line beneath the uppercase field label. `unassessed` renders no badge
+   at all, so most rows keep a bare label. `align-items: baseline` puts the elbow's
+   bottom arm on the word's baseline — an empty inline-block baselines at its bottom
+   margin edge — so the joint sits on the text instead of floating above it. */
+.vital-label .edge-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 0.22rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--edge-color, var(--st-gray));
+}
+/* Left gutter of the key's grid: one dimension label per row, top-aligned so it
+   stays beside the first line of chips when a row wraps. */
+.tree-legend-label {
+  align-self: start;
+  font-weight: 600;
+  opacity: 0.75;
+  letter-spacing: 0.02em;
+}
+.tree-legend .edge-swatch { margin-left: 0; }
+
+/* ── Profile badge ───────────────────────────────────────────────────────── */
+
+.profile-badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.15em 0.45em;
+}
+
+/* Subtle "N generations back" line on person pages and the popout panel. */
+.gen-text,
+.anc-text {
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Separator between consecutive BARE-TEXT metrics in a meta row ("4 generations
+   back • 120 direct ancestors"). Keyed on the class rather than on `> * + *` so the
+   badges — region, attributes, branch — never get one; they already have their own
+   visual boundaries. Sibling-keyed, so it self-heals: each metric is conditional,
+   and the dot only exists when there is a metric on both sides of it, with no Jinja
+   guarding required. Drawn, not typed: a `•` glyph drifts in size and baseline
+   against the italic metrics and screen readers announce it as "bullet". */
+.meta-metric + .meta-metric::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--text-muted);
+  opacity: 0.5;
+  vertical-align: middle;
+  margin-right: 0.5rem;   /* the row's flex `gap` supplies the space on the left */
+}
+
+/* Faint fixed-width generation number in the pedigree-tree left gutter. */
+.gen-gutter {
+  flex-shrink: 0;
+  min-width: 0.9rem;
+  text-align: right;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  opacity: 0.55;
+  align-self: center;
+}
+
+/* ── Homepage ────────────────────────────────────────────────────────────── */
+
+/* Page title (the serif heading that replaced the old name-selector), with a
+   short ornament rule under it. */
+.page-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-serif);
+  font-weight: normal;
+  font-size: 2.2rem;
+  color: var(--text);
+  padding-bottom: 16px;
+  margin-bottom: 1.6rem;
+}
+.page-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  border-top: 2px solid var(--ornament);
+}
+.page-title-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* The home page opens like a book's title page: the family's name, large, over
+   "Family History" in muted italic, and beside it, past a hairline, the whole
+   tree in figures (Georgia numerals under small-caps labels, hairlines between).
+   Everything is sized to the header's own width (container units). A hairline
+   follows the title, and the figures share all the width the name leaves, each
+   centered in an equal column: a short name gives them a wide band, a long one
+   packs them closer, so there's never a gap to fill. The name steps down as it
+   gets longer (.len-m, .len-l, set by the template); "Family History" doesn't,
+   so it keeps its weight against a long name. When there isn't room, the
+   figures drop under the title, still in equal columns. */
+.home-head-wrap { container-type: inline-size; margin: 0.6rem 0 2.2rem; }
+.home-head {
+  --name-size: clamp(2.6rem, 6.4cqi, 4.2rem);
+  --sub-size: clamp(1.3rem, 2cqi, 1.7rem);
+  display: flex;
+  align-items: center;
+  gap: 1.4rem 0;
+  /* No card: the title sits flush with the page below, a hairline under it. */
+  background: none;
+  padding: 0 0 clamp(1.2rem, 2.2cqi, 1.8rem);
+  border-bottom: 1px solid var(--border);
+}
+.home-head.len-m { --name-size: clamp(2.3rem, 4.9cqi, 3.6rem); }
+.home-head.len-l { --name-size: clamp(2rem, 3.9cqi, 3rem); }
+.home-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2cqi, 1.6rem);
+  min-width: 0;
+  padding-right: clamp(1.8rem, 4cqi, 3.5rem);
+  border-right: 1px solid var(--border);
+}
+.home-title-text { min-width: 0; }
+/* The family's mark, as tall as the name and "Family History" together: its
+   crest, else a monogram of its initials in a gold double frame. */
+.home-mark {
+  --mark: calc(var(--name-size) * 1.02 + 0.55rem + var(--sub-size) * 1.2);
+  flex: none;
+  width: var(--mark);
+  height: var(--mark);
+}
+.home-crest { object-fit: contain; }
+.home-monogram {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ornament);
+  outline: 1px solid color-mix(in srgb, var(--ornament) 45%, transparent);
+  outline-offset: 3px;
+  color: var(--ornament);
+  font: 400 calc(var(--mark) * 0.5)/1 var(--font-serif);
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.home-monogram.is-pair { font-size: calc(var(--mark) * 0.36); letter-spacing: 0.04em; }
+.home-title-name {
+  margin: 0;
+  color: var(--text);
+  font: 400 var(--name-size)/1.02 var(--font-serif);
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;   /* between words; inside one only if it can't fit at all */
+}
+.home-title-suffix {
+  display: block;
+  margin-top: 0.55rem;
+  color: var(--text-muted);
+  font: italic var(--sub-size)/1.2 var(--font-serif);
+}
+.owner-pen-name { margin-left: .6rem; vertical-align: middle; }
+.owner-mark { position: relative; flex: none; }
+.owner-pen-mark { position: absolute; right: -.7rem; bottom: -.7rem; }
+.owner-mark-menu {
+  position: absolute; z-index: 20; top: calc(100% + .9rem); left: 0; min-width: 11rem; padding: .35rem;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+.owner-mark-menu[hidden] { display: none; }
+.owner-mark-menu input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.owner-menu-item {
+  display: block; width: 100%; padding: .45rem .6rem; border: 0; border-radius: 5px; background: none;
+  color: var(--text); font: inherit; font-size: .92rem; text-align: left; cursor: pointer;
+}
+.owner-menu-item:hover { background: var(--highlight); }
+.owner-name-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.owner-name-form input {
+  min-width: 0; width: 14ch; max-width: 100%; padding: .1rem .35rem;
+  font: 400 var(--name-size)/1.1 var(--font-serif); color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+}
+.owner-name-form button { padding: .4rem .8rem; border-radius: 6px; font: inherit; font-size: .9rem; cursor: pointer; }
+.owner-save { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); }
+.owner-cancel { background: none; color: var(--text-muted); border: 1px solid var(--border); }
+.owner-edit-error { margin: .5rem 0 0; color: var(--tier-bar-speculative); font-size: .9rem; }
+.home-stats {
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: space-evenly;
+  margin: 0;
+  padding-left: clamp(1.2rem, 3cqi, 2.5rem);
+}
+.home-stat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 0.6rem; }
+.home-stat dd { margin: 0; font: clamp(1.6rem, 2.7cqi, 2.25rem)/1 var(--font-serif); color: var(--text); white-space: nowrap; }
+.home-stat-approx { font-size: 0.55em; margin-right: 0.15em; color: var(--text-muted); }
+.home-stat dt {
+  font: italic 400 0.9rem/1.4 var(--font-serif); color: var(--text-muted);
+  order: -1;
+  margin-bottom: 0.55rem;
+  white-space: nowrap;
+}
+/* Where the figures drop under the title: sooner the longer the name. Under
+   it, the title's hairline goes and the figures take equal columns. */
+@container (max-width: 620px) {
+  .home-head { flex-direction: column; align-items: stretch; }
+  .home-head .home-title { padding-right: 0; border-right: 0; }
+  .home-head .home-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.2rem 0 0; }
+}
+@container (max-width: 760px) {
+  .home-head.len-m { flex-direction: column; align-items: stretch; }
+  .home-head.len-m .home-title { padding-right: 0; border-right: 0; }
+  .home-head.len-m .home-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.2rem 0 0; }
+}
+@container (max-width: 900px) {
+  .home-head.len-l { flex-direction: column; align-items: stretch; }
+  .home-head.len-l .home-title { padding-right: 0; border-right: 0; }
+  .home-head.len-l .home-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.2rem 0 0; }
+}
+/* Between those widths and the room for the figures side by side, they stack
+   into a short list beside the name (label, then figure), so the name keeps its
+   size and stays whole. */
+@container (min-width: 621px) and (max-width: 860px) {
+  .home-head:not(.len-m):not(.len-l) .home-stats { display: grid; grid-template-columns: auto auto; flex: 0 1 auto;
+    gap: 0.45rem 1rem; align-items: baseline; justify-content: center; margin-left: auto; margin-right: auto; }
+  .home-head:not(.len-m):not(.len-l) .home-stat { display: contents; }
+  .home-head:not(.len-m):not(.len-l) .home-stat dt { order: 0; margin: 0; text-align: right; }
+  .home-head:not(.len-m):not(.len-l) .home-stat dd { font-size: 1.45rem; text-align: left; }
+}
+@container (min-width: 761px) and (max-width: 960px) {
+  .home-head.len-m .home-stats { display: grid; grid-template-columns: auto auto; flex: 0 1 auto;
+    gap: 0.45rem 1rem; align-items: baseline; justify-content: center; margin-left: auto; margin-right: auto; }
+  .home-head.len-m .home-stat { display: contents; }
+  .home-head.len-m .home-stat dt { order: 0; margin: 0; text-align: right; }
+  .home-head.len-m .home-stat dd { font-size: 1.45rem; text-align: left; }
+}
+@container (min-width: 901px) and (max-width: 1060px) {
+  .home-head.len-l .home-stats { display: grid; grid-template-columns: auto auto; flex: 0 1 auto;
+    gap: 0.45rem 1rem; align-items: baseline; justify-content: center; margin-left: auto; margin-right: auto; }
+  .home-head.len-l .home-stat { display: contents; }
+  .home-head.len-l .home-stat dt { order: 0; margin: 0; text-align: right; }
+  .home-head.len-l .home-stat dd { font-size: 1.45rem; text-align: left; }
+}
+@container (max-width: 560px) {
+  .home-stat { padding: 0 0.4rem; justify-content: space-between; }  /* figures level if a label wraps */
+  .home-stat dt { letter-spacing: 0.08em; white-space: normal; }
+  .home-stat dd { font-size: 1.4rem; }
+  .home-mark { --mark: calc(var(--name-size) * 1.15); }
+}
+@media (max-width: 640px) { .home-head-wrap { margin: 0.2rem 0 1.4rem; } }
+/* The family's own words under the title (About/Intro.md), set as a short preface. */
+.home-intro { max-width: 46rem; margin: 1.4rem 0 0; color: var(--text-muted, inherit); font-size: 1.02rem; line-height: 1.65; }
+.home-intro p { margin: 0 0 .7rem; }
+.home-intro p:last-child { margin-bottom: 0; }
+
+.search-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Full-text search: the Names / Full text switch + results dropdown ──────── */
+/* A quiet native select at the box's left edge, with its own caret. */
+.search-mode-select {
+  appearance: none; -webkit-appearance: none;
+  font-family: var(--font-sans); font-size: 0.78rem; color: var(--text-muted);
+  background: transparent no-repeat right 0.45rem center / 0.55rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E");
+  border: none; border-right: 1px solid var(--border); border-radius: 0;
+  padding: 0 1.35rem 0 0.6rem; cursor: pointer; flex-shrink: 0;
+}
+.search-mode-select:hover { color: var(--text); }
+.search-mode-select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.search-mode-select option { color: var(--text); background: var(--surface); }
+
+/* ── Unified search bar: one border around [ Names | Full text │ 🔍 <input> ] ──
+   The .search-field wrapper is the flex child of each page toolbar (it inherits the
+   sizing the bare .search-input used to have — see the per-toolbar rules elsewhere);
+   it also anchors the absolutely-positioned results dropdown. .search-combo is the
+   single bordered unit; the toggle and input inside it shed their own borders. */
+.search-field {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  max-width: 420px;   /* research / browse default; toolbars override the sizing */
+}
+.search-combo {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+.search-combo:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search-combo-icon {
+  display: flex;
+  align-items: center;
+  padding-left: 0.55rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+/* Input inside the combo: borderless, transparent, fills the remaining width. */
+.search-combo .search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  border: none;
+  background: transparent;
+  padding: 0.4rem 0.6rem;
+}
+.search-combo .search-input:focus { outline: none; }
+
+/* Results dropdown: anchored to the .search-field wrapper. */
+.search-results {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  top: calc(100% + 4px);
+  width: min(32rem, 92vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: none;
+}
+.search-results.open { display: block; }
+
+.search-empty {
+  padding: 0.8rem 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+a.search-result {
+  display: block;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+}
+a.search-result:last-child { border-bottom: none; }
+a.search-result:hover { background: var(--border); }
+
+.search-result-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.search-result-title { font-weight: 600; font-size: 0.92rem; }
+.search-result-meta {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+.search-result-snippet {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.search-result-snippet mark {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 0 1px;
+}
+
+/* Per-type badge — small chip; color tracks the accent family by type. */
+.search-type-badge {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.search-type-badge--person { color: var(--accent); border-color: var(--accent); }
+
+.sides-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+}
+@media (max-width: 620px) {
+  .sides-grid { grid-template-columns: 1fr; }
+}
+
+.side-section h2 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.85rem;
+}
+
+details {
+  margin-bottom: 0.3rem;
+}
+details summary {
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  user-select: none;
+  list-style: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "\25B6\00A0";
+  font-size: 0.6em;
+  opacity: 0.45;
+  display: inline-block;
+  transition: transform 0.15s;
+  transform: rotate(0deg);
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+details summary:hover { background: var(--border); }
+
+.surname-count {
+  font-weight: normal;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-left: 0.25rem;
+}
+
+.person-list {
+  list-style: none;
+  margin: 0.3rem 0 0.5rem 1rem;
+}
+.person-list li {
+  padding: 0.2rem 0.3rem;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.person-list li.hidden { display: none; }
+.person-list a {
+  text-decoration: none;
+  color: var(--text);
+}
+.person-list a:hover { text-decoration: underline; color: var(--link-hover); }
+.person-dates-small {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-left: 0.25rem;
+}
+
+/* ── Pedigree tree (home page) ───────────────────────────────────────────── */
+
+.tree-sticky-header {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+/* Shared frozen-toolbar wrapper for every Explore page (the Tree page uses
+   .tree-sticky-header). Pins the page's control row(s) just below the global
+   topbar as the list scrolls beneath them. */
+.sticky-toolbar {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding-top: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+/* Collapse the inner rows' own bottom margins into the wrapper so the frozen block
+   stays compact (the wrapper's border + margin do the spacing). */
+.sticky-toolbar > :last-child { margin-bottom: 0.5rem; }
+/* While pinned, the bar is scroll-linked (base.html sets an inline translateY):
+   scrolling down carries it out of view 1:1 with the content, scrolling up
+   brings it back the same way. The movement is driven per scroll event with no
+   transition on purpose — a transition would detach it from the scroll and make
+   it rubber-band. */
+
+/* ── Unified Explore toolbar ──────────────────────────────────────────────────
+   One control row shared by all six Explore pages, in a canonical order:
+   search · page-specific controls · sex · generations · attributes · regions ·
+   expand/collapse (pinned right). One height variable sizes every control so
+   nothing reads taller than its neighbors. */
+.explore-toolbar {
+  --ctl-h: 2.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  padding: 0.5rem 0;
+  flex-wrap: wrap;
+}
+/* Small flex-basis lets the search box stay on the row and shrink before the
+   other controls wrap; it grows to fill spare row width up to a compact cap. */
+.explore-toolbar .search-field { flex: 1 1 15rem; min-width: 13rem; max-width: 24rem; width: auto; }
+.explore-toolbar .search-combo .search-input { font-size: 0.85rem; }
+.explore-toolbar .search-combo,
+.explore-toolbar .region-filter-btn,
+.explore-toolbar .cal-typefilter-btn,
+.explore-toolbar .tl-view-btn,
+.explore-toolbar .groupby-btn {
+  height: var(--ctl-h);
+  font-size: 0.8rem;
+}
+.explore-toolbar .region-filter-btn,
+.explore-toolbar .cal-typefilter-btn,
+.explore-toolbar .tl-view-btn,
+.explore-toolbar .groupby-btn {
+  display: inline-flex;
+  align-items: center;
+}
+.explore-toolbar .ec-control { margin-left: auto; }
+
+/* Live "N shown" line under each Explore toolbar, recomputed by the page script
+   as filters change. min-height keeps the layout from hopping while empty. */
+.explore-summary {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-height: 1.2em;
+  margin: 0 0 1.1rem;
+}
+
+.tree-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  flex-wrap: wrap;
+}
+/* Small flex-basis (not the max-width) is what lets the box stay on the row and
+   shrink: line-wrapping keys off flex-basis, so a big basis would wrap the Region
+   / expand-all controls early. It grows to fill the row up to a compact 12rem cap,
+   and collapses to ~one long surname (min-width) before those controls wrap. */
+/* Wide enough that the inline Names|Full-text toggle (~8.5rem) leaves a usable input;
+   grows to fill the row up to a cap, wraps the Region / expand-all controls when tight. */
+.tree-topbar .search-field { flex: 1 1 17rem; min-width: 15rem; max-width: 24rem; width: auto; }
+/* Search sits on the left; View, expand/collapse and the eye are pushed to the
+   right edge by the first of them taking margin-left:auto. */
+.tree-sticky-header .tree-topbar,
+.trees-row-topbar { justify-content: flex-start; }
+
+/* ── Standardized two-button expand/collapse control (▼ expand all / ▲ collapse
+   all). Used in every page toolbar, on each tree row + names group, and in the
+   person header. Engine: static/ec.js. ── */
+.ec-control {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+.ec-btn {
+  cursor: pointer;
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.18rem 0.4rem;
+}
+.ec-btn:not(:disabled):hover { color: var(--accent); border-color: var(--accent); }
+.ec-btn:disabled { opacity: 0.3; cursor: default; }
+/* In a page toolbar, ▼/▲ and the eye are plain icon buttons at the height of the
+   boxed controls beside them (View, the search box), with a soft fill on hover:
+   one boxed control, then quiet icons, rather than mismatched small boxes. */
+.tree-topbar .ec-control,
+.explore-toolbar .ec-control { gap: 0; }
+.tree-topbar .ec-btn,
+.explore-toolbar .ec-btn,
+.tree-topbar > .mr-btn {
+  border: 0; width: 1.9rem; height: 1.9rem; padding: 0;
+  display: inline-grid; place-items: center; font-size: 0.7rem;
+}
+.tree-topbar > .mr-btn .mr-ic { width: 0.85rem; height: 0.85rem; }
+.tree-topbar .ec-btn:not(:disabled):hover,
+.explore-toolbar .ec-btn:not(:disabled):hover,
+.tree-topbar > .mr-btn:hover { background: var(--highlight); color: var(--text); }
+/* Always pinned to the right edge of a page toolbar (after View, when there is one). */
+.tree-topbar .ec-control { margin-left: auto; }
+.tree-topbar .view-menu { margin-left: auto; }
+.tree-topbar .view-menu + .ec-control { margin-left: 0; }
+
+/* ── View menu (tree toolbar): how the page looks, not who's on it ── */
+.view-menu { position: relative; display: flex; flex-shrink: 0; }
+.view-btn {
+  display: inline-flex; align-items: center; gap: 0.3rem; height: 1.9rem; padding: 0 0.65rem;
+  font-family: var(--font-sans); font-size: 0.8rem; color: var(--text-muted);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+}
+.view-btn:hover, .view-btn[aria-expanded="true"] { color: var(--text); border-color: var(--accent); }
+.view-panel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 120; width: 15rem;
+  background: var(--surface); border: 1px solid var(--border); padding: 0.6rem 0.75rem 0.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.view-panel.hidden { display: none; }
+.view-head {
+  font: italic 400 0.85rem/1.3 var(--font-serif); color: var(--text-muted);
+  margin: 0 0 0.35rem;
+}
+.view-head:not(:first-child) { margin-top: 0.7rem; }
+.view-seg { display: flex; border: 1px solid var(--border); }
+.view-seg button {
+  flex: 1; padding: 0.3rem 0.5rem; font: 0.8rem var(--font-sans); cursor: pointer;
+  background: none; border: 0; color: var(--text-muted);
+}
+.view-seg button + button { border-left: 1px solid var(--border); }
+.view-seg button:hover { color: var(--text); }
+.view-seg button.active { background: var(--highlight); color: var(--text); font-weight: 600; }
+.view-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.3rem 0; font-size: 0.85rem; cursor: pointer;
+}
+.view-row input { accent-color: var(--accent); cursor: pointer; }
+/* Phone: the tree toolbar stays one row (search, View, ▼▲, eye); the search
+   box gives up its icon and minimum width to make room. */
+@media (max-width: 720px) {
+  .tree-sticky-header .tree-topbar { flex-wrap: nowrap; gap: 0.4rem; }
+  .tree-sticky-header .tree-topbar .search-field { flex: 1 1 auto; min-width: 0; }
+  .tree-sticky-header .tree-topbar .search-combo-icon { display: none; }
+  .tree-sticky-header .tree-topbar .search-combo .search-input { padding-left: 0.5rem; }
+  .tree-sticky-header .tree-topbar .view-btn { padding: 0 0.5rem; }
+  .tree-sticky-header .tree-topbar .search-mode-select { padding: 0 1.05rem 0 0.45rem; background-position: right 0.3rem center; }
+}
+
+/* ── "Mark as read" sweep toggle: marks every person link in scope seen, then flips to its
+   inverse (eye-off "mark unread") once the scope is fully read. Macro _ec.html mark_read(),
+   engine static/mark-read.js. Styled to match the ▼/▲ control (.ec-btn) so the two read as one
+   control cluster in the toolbar; same bordered box everywhere it appears. ── */
+.mr-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.13rem 0.34rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.mr-btn:hover { color: var(--accent); border-color: var(--accent); }
+.mr-btn[hidden] { display: none; }
+/* "Track who I've read" off (settings.js): every mark-read eye goes. */
+html[data-no-read-tracking] .mr-btn { display: none !important; }
+.mr-ic { width: 0.72rem; height: 0.72rem; display: block; }
+/* One icon per state: ✓✓ while there's something to mark read, eye-off once all read. */
+.mr-ic-markunread { display: none; }
+.mr-btn[data-mr-state="read"] .mr-ic-markread { display: none; }
+.mr-btn[data-mr-state="read"] .mr-ic-markunread { display: block; }
+.tree-topbar .mr-btn { margin-left: auto; }
+/* The tree toolbar's ▼/▲ takes the right edge; its eye sits right beside it. */
+.tree-topbar .ec-control + .mr-btn { margin-left: 0; }
+/* On branch / tree-section summaries: faint until hover, like the names-group control.
+   A branch heading carries ▼/▲ then the eye; the ▼/▲ takes the auto margin and the
+   eye sits right beside it. */
+.pedigree-side-head > .ec-control,
+.pedigree-side-head > .mr-btn,
+.tree-section > summary > .mr-btn { margin-left: auto; opacity: 0.55; transition: opacity 0.12s; }
+.pedigree-side-head > .ec-control + .mr-btn { margin-left: -0.2rem; }
+.pedigree-side-head:hover > .ec-control,
+.pedigree-side-head > .ec-control:focus-within,
+.pedigree-side-head:hover > .mr-btn,
+.tree-section > summary:hover > .mr-btn,
+.mr-btn:focus-visible { opacity: 1; }
+/* Where there's a pointer, a branch heading's ▼/▲ and eye stay out of sight until
+   the heading is hovered (or tabbed into). Touch screens keep them faint but there:
+   with no hover, and no per-row controls, they're a phone's way to fold a branch. */
+@media (hover: hover) {
+  .pedigree-side-head > .ec-control,
+  .pedigree-side-head > .mr-btn { opacity: 0; }
+}
+
+.pedigree-side.branch-hidden { display: none; }
+
+.pedigree-side {
+  margin-bottom: 2.5rem;
+}
+/* The side heading is a <summary>: click it to collapse the whole grouping
+   (blurb + tree), the way Ancestry/Descendants collapse on a person page. A
+   rotating ▶ caret marks the state, mirroring details.body-section. */
+.pedigree-side > summary.pedigree-side-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.pedigree-side > summary.pedigree-side-head:hover { color: var(--accent); border-color: var(--accent); }
+.pedigree-side > summary.pedigree-side-head::-webkit-details-marker { display: none; }
+.pedigree-side > summary.pedigree-side-head::before {
+  content: "\25B6";
+  color: var(--accent);
+  opacity: 0.8;
+  font-size: 0.8rem;
+  display: inline-block;
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+.pedigree-side[open] > summary.pedigree-side-head::before { transform: rotate(90deg); }
+/* A branch's figures: serif numerals in the body color, muted words after them,
+   hairlines between (the home header's figures, in small). */
+.branch-stats {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0.2rem;
+  font-family: var(--font-sans);
+  font-weight: normal;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.branch-stats .bs { padding: 0 0.7rem; border-left: 1px solid var(--border); }
+.branch-stats .bs:first-child { padding-left: 0; border-left: 0; }
+.branch-stats .bs:last-child { padding-right: 0; }
+.branch-stats b { font: 400 0.98rem/1 var(--font-serif); color: var(--text); margin-right: 0.15em; }
+.branch-stats .bs-approx { font-size: 0.7em; color: var(--text-muted); margin-right: 0.1em; }
+/* A phone keeps the counts and lets the years go. */
+@media (max-width: 520px) { .branch-stats .bs:nth-child(3) { display: none; } .branch-stats .bs:nth-child(2) { padding-right: 0; } }
+/* Wide: the stats and the mark-read eye each claim margin-left:auto, so they split
+   the free space — the stats lands centered, the eye pins right. Narrowing the
+   window drops the eye's share so the stats' own auto margin pushes it fully right,
+   up against the eye (matching the focal heading's centered → right-aligned flip). */
+@media (max-width: 900px) {
+  .pedigree-side > summary.pedigree-side-head > .ec-control,
+  .pedigree-side > summary.pedigree-side-head > .mr-btn { margin-left: 0; }
+}
+.side-blurb {
+  font-weight: normal;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: -0.5rem 0 0.85rem;
+}
+
+.pedigree-tree {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  overflow-x: auto;
+}
+
+main.content:has(.pedigree-forest) { max-width: var(--page-wide); }
+main.content:has(.person-split) { max-width: var(--page-wide); }
+/* Explore pages (Generations / Attributes / Names / Days / Timeline / Regions and
+   their hub) run wide — capped and centered on big monitors — with a small side
+   gutter that shrinks away as the window narrows, so the toolbars get the whole
+   row before wrapping. */
+main.content:has(.explore-page) {
+  max-width: var(--page-wide);
+  padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+/* Nested tree nodes: each level indents and gets a guide line. */
+.tree-children {
+  list-style: none;
+  margin: 0;
+  /* margin-left + padding-left sum to the indent (1.45rem); the split places the
+     gray spine directly under the caret of the row above. */
+  padding-left: 0.95rem;
+  border-left: 1px solid var(--border);
+  margin-left: 0.5rem;
+}
+.tree-children > li { margin: 0; }
+
+.pedigree-tree .tree-node > summary,
+.pedigree-tree .tree-leaf {
+  padding: 0.18rem 0.3rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.pedigree-tree .tree-node > summary { cursor: pointer; user-select: none; list-style: none; }
+.pedigree-tree .tree-node > summary::-webkit-details-marker { display: none; }
+.pedigree-tree .tree-node > summary::before {
+  content: "\25B6";
+  font-size: 0.6em;
+  opacity: 0.45;
+  display: inline-block;
+  transition: transform 0.15s;
+  transform: rotate(0deg);
+  align-self: center;
+  flex-shrink: 0;
+}
+.pedigree-tree .tree-node[open] > summary::before { transform: rotate(90deg); }
+.pedigree-tree .tree-node > summary:hover { background: var(--border); }
+/* Leaves sit where the toggle arrow would be, so names line up. */
+.pedigree-tree .tree-leaf { padding-left: 0.95rem; }
+
+/* Parent-edge status shows as a colored L-joint (└) in the gutter to the left of
+   each row's caret — the connector between a person and the child above them,
+   tinted by --edge-color (set by the .edge-* class; roots carry no edge class).
+   The caret itself stays its plain neutral color. */
+.pedigree-tree .tree-leaf[class*="edge-"] {
+  /* a leaf has no caret; pad its content to line up with a node's caret + gap */
+  padding-left: 1.05rem;
+}
+.pedigree-tree .tree-node[class*="edge-"] > summary::after,
+.pedigree-tree .tree-leaf[class*="edge-"]::after {
+  content: "";
+  position: absolute;
+  /* Vertical arm sits on the gray spine (padding-left 0.95rem + its 1px border, to
+     the left of the row edge); horizontal arm stops a little short of the caret. */
+  left: calc(-0.95rem - 1px);
+  width: 0.6rem;              /* arms equal length; a nice distance off the caret */
+  top: calc(50% + 0.5px);     /* corner at the caret's vertical middle */
+  height: 0.6rem;
+  transform: translateY(-100%);
+  box-sizing: border-box;
+  border-left: 1.5px solid var(--edge-color, var(--st-gray));
+  border-bottom: 1.5px solid var(--edge-color, var(--st-gray));
+  border-bottom-left-radius: 2px;
+  pointer-events: none;
+}
+/* Break the gray spine where a colored elbow sits, so the line doesn't run through
+   the joint. A page-bg sliver over the spine for the row's height masks the gray;
+   the colored └ (::after above) then draws on top. Only rows that actually carry an
+   elbow (an edge class) get the break — the gray still runs everywhere else. */
+.pedigree-tree .tree-children > li { position: relative; }
+.pedigree-tree .tree-children > li:has(> [class*="edge-"])::before {
+  content: "";
+  position: absolute;
+  left: calc(-0.95rem - 2px);
+  top: 0;
+  width: 3px;
+  height: 1.5rem;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+/* Right-aligned trailing cluster on each tree row: expand/collapse-all (rows with
+   children only), the read/unread eyeball (home tree only), then the extensions' markers,
+   left→right. Expand/collapse is leftmost because it isn't always present, so the
+   eyeball and ring keep stable positions at the right edge. The hover controls fade
+   in on row hover; the markers stay visible. */
+/* Each row is the positioning context for the absolute control overlay. */
+.pedigree-tree .tree-node > summary,
+.pedigree-tree .tree-leaf { position: relative; }
+
+/* Eyeball + expand/collapse: an absolute, hover-revealed overlay at the row's right
+   end. Being out of flow, they reserve NO row width and never truncate the
+   description. When they show, they sit on a backdrop of the hovered row's own
+   color (faded in from the left) running to the row's edge, so the name or
+   description under them is hidden rather than showing through; the markers
+   draws above it. Hidden, they take no clicks. */
+.pedigree-tree .tree-leaf:hover { background: var(--border); }
+.pedigree-tree .tree-tail {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 1.35rem 0 1.6rem;
+  background: linear-gradient(to right, transparent, var(--border) 1.3rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.pedigree-tree .tree-tail > .ec-control { margin-left: 0; }
+.pedigree-tree .tree-node > summary:hover .tree-tail,
+.pedigree-tree .tree-leaf:hover .tree-tail,
+.pedigree-tree .tree-tail:focus-within { opacity: 1; pointer-events: auto; }
+/* Touch screens have no hover: a tap would reveal the controls over the name and
+   the next tap would hit them. Rows drop them there; the page and branch ▼/▲
+   still expand and collapse, and the caret folds a single row. */
+@media (hover: none) {
+  .pedigree-tree .tree-tail { display: none; }
+}
+
+/* Phones: a deep line indents a little under half as far per generation, so its
+   rows keep room for the name. The elbows and spine breaks move with the indent. */
+@media (max-width: 720px) {
+  .pedigree-forest .tree-children { padding-left: 0.5rem; margin-left: 0.4rem; }
+  .pedigree-forest .tree-node[class*="edge-"] > summary::after,
+  .pedigree-forest .tree-leaf[class*="edge-"]::after { left: calc(-0.5rem - 1px); width: 0.38rem; }
+  .pedigree-forest .tree-children > li:has(> [class*="edge-"])::before { left: calc(-0.5rem - 2px); }
+  .pedigree-forest span.tree-avatar { width: 2rem; height: 2rem; margin-right: 0.3rem; }
+}
+
+/* The markers (.tree-row-end) are the ONLY trailing element that reserves width: it right-aligns
+   (margin-left:auto) and pins sticky to the column's right edge, so it stays visible
+   and long descriptions slide under it rather than shoving it off. */
+.pedigree-tree .tree-row-end {
+  margin-left: auto;
+  position: sticky;
+  right: 0;
+  z-index: 1;   /* above the hover controls' backdrop */
+  align-self: center;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  z-index: 1;
+  padding-left: 6px;
+  background: linear-gradient(to right, transparent, var(--bg) 6px);
+}
+
+.pedigree-tree a { text-decoration: none; color: var(--text); flex-shrink: 0; }
+.pedigree-tree a:hover { text-decoration: underline; color: var(--link-hover); }
+.tree-dates {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ── Home tree rows: two lines (default) or compact ──────────────────────────
+   Two lines: an avatar square spanning both, the details line (meter, name,
+   years · age, stubs, badges) over the description. Compact (data-tree-compact on
+   <html>, the toolbar's Compact chip): the avatar and age hide and both wrappers
+   flatten, so the row is the original single line, child for child. A hidden
+   avatar's lazy image never loads. */
+.tree-avatar { display: none; }
+:is(.pedigree-forest, .home-welcome) .tree-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 60%, var(--bg));
+  color: var(--text-muted);
+  font: 400 1.05rem/1 var(--font-serif);
+  align-self: center;
+  margin-right: 0.45rem;   /* with the row's 0.3rem gap: ~0.75rem to the text */
+}
+:is(.pedigree-forest, .home-welcome) .tree-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pedigree-forest .tree-node > summary,
+.pedigree-forest .tree-leaf { align-items: center; padding-top: 0.4rem; padding-bottom: 0.4rem; }
+/* Breathing room between the caret and the square; childless rows (no caret) pad
+   by the same extra so every square keeps one column. */
+.pedigree-forest .tree-node > summary::before { margin-right: 0.45rem; }
+.pedigree-forest .tree-leaf,
+.pedigree-forest .tree-leaf[class*="edge-"] { padding-left: 1.4rem; }
+
+/* The square: a picture of the person; else a page stack (one, two, or three
+   pages) when their page has images; else plain and darker. Gravestones and record
+   scans never stand in for a face here. The corner number is how many images their
+   page has. */
+:is(.pedigree-forest, .home-welcome) .tree-avatar { position: relative; overflow: visible; }
+:is(.pedigree-forest, .home-welcome) .tree-avatar.no-files { background: color-mix(in srgb, var(--border) 45%, var(--bg)); }
+:is(.pedigree-forest, .home-welcome) .tree-avatar.has-files { --page: color-mix(in srgb, var(--border) 80%, var(--bg)); background: var(--page); }
+:is(.pedigree-forest, .home-welcome) .tree-avatar svg { width: 70%; height: 70%; opacity: 0.8; }
+:is(.pedigree-forest, .home-welcome) .tree-avatar svg path { fill: var(--page); stroke: currentColor; stroke-width: 1.1; }
+:is(.pedigree-forest, .home-welcome) .tree-avatar svg path.back { opacity: 0.55; }
+:is(.pedigree-forest, .home-welcome) .tree-avatar svg path.fold { fill: none; }
+.tree-count {
+  position: absolute; right: -4px; bottom: -4px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box;
+  background: var(--bg); color: var(--text-muted); border: 1px solid color-mix(in srgb, var(--border) 70%, var(--bg));
+  font: 500 9px/12px var(--font-sans); text-align: center; font-variant-numeric: tabular-nums;
+}
+html[data-tree-compact] .tree-count { right: -5px; bottom: -4px; min-width: 11px; height: 11px; padding: 0 2px; font-size: 7.5px; line-height: 9px; }
+
+/* The confidence meter at the right edge, just before the extensions' markers: one column
+   of "how settled is this person" down the tree. */
+.pedigree-forest .tree-conf { display: inline-flex; align-items: center; align-self: center; flex-shrink: 0; margin-left: auto; padding-left: 0.6rem; }
+.pedigree-forest .tree-conf > .tier-meter { margin: 0; }
+.pedigree-forest .tree-row-end { margin-left: 0.45rem; }
+
+/* The generation, shown only while the row is hovered (or focused): a small
+   italic number just left of the row's L, or of the caret on a branch's first
+   row. The tree's box reaches into the page margin (padding offset by a negative
+   margin), so the numbers of the first generations aren't clipped. */
+.pedigree-forest .pedigree-tree { padding-left: 1.4rem; margin-left: -1.4rem; }
+.pedigree-forest .gen-gutter {
+  position: absolute; right: calc(100% + 7px); top: 50%; transform: translateY(-50%); min-width: 0;
+  font: italic 400 11px/1 var(--font-serif); color: var(--text-muted); opacity: 0;
+  transition: opacity 0.12s; pointer-events: none;
+}
+.pedigree-forest .tree-node[class*="edge-"] > summary > .gen-gutter,
+.pedigree-forest .tree-leaf[class*="edge-"] > .gen-gutter { right: calc(100% + 0.95rem + 7px); }
+.pedigree-forest .tree-node > summary:hover > .gen-gutter,
+.pedigree-forest .tree-node > summary:focus-visible > .gen-gutter,
+.pedigree-forest .tree-leaf:hover > .gen-gutter { opacity: 0.5; }
+/* Serif names at one regular weight; the caret, not boldness, marks a row with parents. */
+.pedigree-forest .tree-line > a {
+  font: 400 1.05rem/1.2 var(--font-serif);
+}
+/* Line 2: the description, upright (it reads plainer on its own line than light
+   italic). */
+.pedigree-forest .tree-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.pedigree-forest .tree-sub > .tree-desc { font-style: normal; font-weight: 400; font-size: 0.8rem; }
+.pedigree-forest .tree-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pedigree-forest .tree-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* Compact keeps the square, small, before the name. */
+html[data-tree-compact] .pedigree-forest .tree-avatar {
+  width: 1.25rem; height: 1.25rem; margin: 0 0.35rem 0 0; align-self: center;
+}
+html[data-tree-compact] .pedigree-forest .tree-line > a { font: inherit; }
+html[data-tree-compact] .pedigree-forest .tree-node > summary > .tree-main > .tree-line > a { font-weight: 600; }
+html[data-tree-compact] .pedigree-forest .tree-sub > .tree-desc { font-style: italic; font-weight: 300; font-size: 0.78rem; }
+html[data-tree-compact] .pedigree-forest .tree-main,
+html[data-tree-compact] .pedigree-forest .tree-line,
+html[data-tree-compact] .pedigree-forest .tree-sub { display: contents; }
+html[data-tree-compact] .pedigree-forest .tree-node > summary,
+html[data-tree-compact] .pedigree-forest .tree-leaf { align-items: baseline; padding-top: 0.18rem; padding-bottom: 0.18rem; }
+
+/* ── Browse-everyone section (home page) ─────────────────────────────────── */
+
+.browse-section {
+  margin-top: 1rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+.browse-title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.side-section h3 {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+.browse-branch { margin-bottom: 1rem; scroll-margin-top: 1rem; }
+.browse-branch-label {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  margin: 0 0 0.3rem 0.1rem;
+}
+
+/* ── Person page ─────────────────────────────────────────────────────────── */
+
+.breadcrumb {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+.breadcrumb a { color: var(--text-muted); }
+.breadcrumb a:hover { color: var(--link-hover); }
+.crumb-sep { margin: 0 0.4rem; }
+
+.person-header {
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.6rem;
+}
+.person-header-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+/* The portrait as a matted plate: a hairline frame around a pale mat. */
+.person-avatar {
+  flex-shrink: 0;
+  width: 152px;
+  height: 190px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 60%, white);
+  line-height: 0;
+}
+[data-theme="dark"] .person-avatar { background: var(--surface); }
+.person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+.person-avatar:hover {
+  border-color: var(--text-muted);
+}
+.panel-avatar {
+  width: 104px;
+  height: 130px;
+  padding: 5px;
+}
+.person-name {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-weight: normal;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.person-descriptor {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0 0 0.6rem;
+}
+.panel-descriptor {
+  font-size: 0.82rem;
+}
+.person-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 0.8rem;
+}
+/* Data left, status (profile + internal review) right; when the row is too narrow
+   the status group wraps onto its own line where space-between left-aligns it. */
+.person-meta-data,
+.person-meta-status,
+.panel-meta .person-meta-data,
+.panel-meta .person-meta-status {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+}
+.person-meta-data { min-width: 0; }
+.person-dates {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.person-age {
+  opacity: 0.75;
+}
+
+/* ── Family connections ──────────────────────────────────────────────────── */
+
+.family-connections {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.family-section h2 {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.family-sublabel {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.6rem 0 0.25rem;
+  font-style: italic;
+}
+.family-section > .family-sublabel:first-of-type {
+  margin-top: 0;
+}
+
+.family-list {
+  list-style: none;
+  margin: 0;
+}
+.family-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0;
+  font-size: 0.92rem;
+}
+.family-list a {
+  text-decoration: none;
+  color: var(--text);
+}
+.family-list a:hover { text-decoration: underline; color: var(--link-hover); }
+.family-list .dates {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ── Body content ────────────────────────────────────────────────────────── */
+
+.person-body h1,
+.person-body h2 {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  margin: 2rem 0 0.65rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.person-body h1:first-child { margin-top: 0; }
+
+/* Subordinate subheadings (e.g. Open Questions, Conflicting Evidence under Evidence) */
+.person-body h3 {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  margin: 1.3rem 0 0.4rem;
+}
+
+/* Collapsible sections: each heading becomes a tinted, clickable header bar with a bold
+   accent chevron. Applies to body sections (Vital Information, Biography, Children, Research
+   Notes), the Sources section, and the Ancestry/Descendants trees alike. */
+details.body-section { margin: 1.5rem 0 0.65rem; }
+details.body-section > summary {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.42rem 0.1rem 0.38rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+details.body-section > summary:hover { color: var(--text); }
+details.body-section > summary::-webkit-details-marker { display: none; }
+details.body-section > summary::before {
+  content: "\25B6";
+  color: var(--text-muted);
+  opacity: 0.8;
+  font-size: 0.85em;
+  display: inline-block;
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+details.body-section[open] > summary::before { transform: rotate(90deg); }
+.body-section-content { padding: 0 0.15rem; }
+/* The story set like a book: a readable measure and generous leading. Tables,
+   the media strip and the trees keep the full width. */
+.person-body .body-section-content > :is(p, ul, ol, blockquote, h3, .callout),
+.vault-page-body > :is(p, ul, ol, blockquote, h2, h3) { max-width: 68ch; }
+.body-section--biography .body-section-content > p,
+.vault-page-body > p { font-size: 1.04rem; line-height: 1.78; }
+.body-section--biography .body-section-content > p + p { margin-top: 0.9em; }
+.body-section-content > :first-child { margin-top: 0.8rem; }
+
+/* Expand/collapse-all control (sticky header on the full page, panel actions in the
+   panel). Visual styling is the shared .ec-control / .ec-btn near the tree-topbar rules. */
+.person-page-actions { position: absolute; top: 0.6rem; right: 0.8rem; z-index: 2; }
+
+.person-body p {
+  margin-bottom: 0.8rem;
+}
+.person-body ul,
+.person-body ol {
+  margin: 0 0 0.8rem 1.3rem;
+}
+.person-body li { margin-bottom: 0.2rem; }
+
+/* Quoted excerpts in prose (markdown `>` blockquotes): transcribed record
+   fields, historical quotations, verse. A left rule + warm tint sets them off
+   as quoted material without italicizing the whole block — many transcriptions
+   carry their own bold labels / italic values. Visually distinct from the
+   [!type] callout boxes (blue accent, bold title) used for notices. */
+.person-body blockquote {
+  margin: 1.1rem 0;
+  padding: 0.5rem 0.95rem 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.person-body blockquote p { margin-bottom: 0.55rem; }
+.person-body blockquote > :last-child { margin-bottom: 0; }
+
+/* Verse: keep the poet's line breaks (authored as <br>), set in italic serif
+   with roomier leading so it reads as a poem rather than a prose quote. */
+.person-body blockquote.verse {
+  font-style: italic;
+  line-height: 1.75;
+}
+
+.person-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  margin-bottom: 1.5rem;
+}
+.person-body th {
+  font: italic 400 0.9rem/1.4 var(--font-serif); color: var(--text-muted);
+  text-align: left;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+.person-body td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.person-body tr:last-child td { border-bottom: none; }
+
+/* ── Vitals grid ──────────────────────────────────────────────────────────
+   The authored Field|Value|Source table is rewritten by vault._vitalize into
+   label|value rows; citation superscripts sit directly after the value,
+   free-text sources as a muted parenthetical. The rows lay out as two tables
+   side by side via CSS multi-column, so they read column-first (down the left
+   table, then down the right) and every row is uniform two-column — a long
+   value wraps within its column rather than jumping to full width. The fixed
+   label track keeps every label aligned across both columns. Column COUNT is
+   driven by width, not a hard breakpoint: `columns: 2 24rem` caps it at two
+   columns, each at least 24rem wide, and collapses to one as the window narrows
+   — so it stops splitting before the columns get cramped, and never exceeds the
+   two-tables-side-by-side layout even on a very wide screen. */
+.vitals-grid {
+  columns: 2 24rem;
+  column-gap: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+.vital-item {
+  break-inside: avoid;             /* keep a label|value pair whole in one column */
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  column-gap: 1rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.vital-label {
+  font: italic 400 0.9rem/1.4 var(--font-serif); color: var(--text-muted);
+  align-self: start;
+}
+.vital-value {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+/* A paragraph-length value collapses to a few lines with a more/less toggle so
+   it doesn't dominate the section. The clamp only ever hides the prose; the
+   citation superscripts and the toggle live in the always-visible .vital-tail,
+   so the numbers show whether collapsed or expanded. */
+.vital-value--clampable { position: relative; }
+.vital-value--clampable .vital-prose {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+/* Collapsed: the tail sits on the last clamped line, right-aligned, with a fade
+   behind it so the text underneath reads as trailing off into "…more  ¹,²". */
+.vital-value--clampable .vital-tail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-left: 2rem;
+  background: linear-gradient(to right, transparent, var(--bg) 1.4rem);
+}
+/* Expanded: full text with the tail flowing inline right after it. */
+.vital-value--clampable.is-expanded .vital-prose {
+  display: inline;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+.vital-value--clampable.is-expanded .vital-tail {
+  position: static;
+  padding-left: 0;
+  margin-left: 0.4rem;
+  background: none;
+}
+/* Marked clampable but not actually truncated at this width (vitals.js): drop
+   the overlay so the citations sit inline right after the text. */
+.vital-value--clampable.vital-fits .vital-prose { display: inline; }
+.vital-value--clampable.vital-fits .vital-tail {
+  position: static;
+  padding-left: 0;
+  background: none;
+}
+.vital-more {
+  margin-right: 0.4rem;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.vital-more:hover { text-decoration: underline; }
+.vital-more[hidden] { display: none; }
+.vital-src-text {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Last word + citations + place-search icon stay on one line (see _vitalize). */
+.vital-nowrap { white-space: nowrap; }
+/* Adjacent citation superscripts read as one list, in the merged vitals Source
+   cell (_vitalize) and in prose, where the vault writes a multi-source run with
+   nothing between the links (_wrap_cite_runs). Without the comma, sources 3 and
+   5 publish as "35" and read as a single number. No space after it: these are
+   superscripts, and a space makes the run straggle away from its claim.
+   Scoped to .cite-run: the sibling combinator ignores text nodes, so unscoped
+   this also comma-prefixed every citation after the first in a prose paragraph. */
+.cite-run sup.cite-ref + sup.cite-ref::before { content: ","; }
+
+/* Google-search shortcut on place-bearing vital-table cells */
+.place-search {
+  display: inline-block;
+  vertical-align: -0.1em;
+  margin-left: 0.25rem;
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+.place-search:hover { color: var(--accent); opacity: 1; }
+.place-search svg { width: 0.8em; height: 0.8em; display: block; }
+
+.private-notice {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ── Content layout ──────────────────────────────────────────────────────── */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.content-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Default content column: a reading-width box centered in the window. Page types
+   that need more room widen it via the main.content:has(...) overrides.
+   width: 100% is load-bearing: the auto margins would otherwise switch this flex
+   item from stretch to fit-content sizing, letting wide panel content (min-content)
+   push the box past the viewport. An explicit width keeps it filling the wrapper,
+   with the auto margins centering only once max-width caps it. */
+main.content {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 4rem;
+}
+
+/* ── Settings gear (topbar) ──────────────────────────────────────────────────
+   One icon button gathering the site-wide preferences (view options, dark mode)
+   and housekeeping actions (mark everyone read, refresh data). Checkbox rows are
+   wired by static/settings.js and the theme script in base.html; dropdown panel
+   chrome mirrors the branch filter's. All rows share the same padding and hover
+   highlight so the panel reads as one menu. */
+.settings-menu { position: relative; display: flex; }
+.settings-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 0.2rem 0.3rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.settings-btn:hover,
+.settings-btn[aria-expanded="true"] { color: var(--accent); background: var(--border); }
+.settings-btn-label, .settings-btn > .dd-caret { display: none; }
+.settings-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 220;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.5rem;
+  min-width: 13.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.settings-panel.hidden { display: none; }
+
+/* ── Ancestry / Descendants tree blocks ──────────────────────────────────── */
+
+/* Stacked trees on full person page. The flex gap is the only spacing between the
+   two sections — their own body-section margins are zeroed so they don't stack on
+   top of the gap — keeping the Ancestry↔Descendants gap level with the rhythm of
+   the other page sections (~1.5rem). The row's own top margin separates it from
+   the Sources section above. */
+.trees-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: stretch;
+  margin: 1.5rem 0 2rem;
+}
+.trees-row > .tree-section {
+  margin: 0;
+}
+
+/* Stacked trees inside the panel: plain block flow so each tree bar gets the same
+   top-only margin as every other panel section (uniform spacing). */
+.trees-row-panel {
+  display: block;
+}
+
+.tree-section {
+  margin-bottom: 2rem;
+}
+
+.tree-heading {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+
+
+.tree-desc {
+  /* A fifth of the way from muted toward the body text: small light italic needs
+     the extra definition to stay easy to read, in either theme. */
+  color: color-mix(in srgb, var(--text-muted) 80%, var(--text));
+  font-size: 0.78rem;
+  font-style: italic;
+  font-weight: 300;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+/* Floating tooltip showing a truncated descriptor in full (driven by base.html JS). */
+.desc-tooltip {
+  position: fixed;
+  z-index: 200;
+  display: none;
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.35;
+  padding: 0.4rem 0.6rem;
+  pointer-events: none;
+}
+.desc-tooltip.visible { display: block; }
+
+.tree-empty {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ── Tree root highlight (D) — the subject of the tree ─────────────────────── */
+.pedigree-tree .tree-root {
+  background: var(--anc-card);
+  margin-bottom: 0.1rem;
+}
+/* Root as <details> (person-page expandable trees) */
+.pedigree-tree details.tree-root > summary {
+  background: var(--anc-card);
+}
+.pedigree-tree .tree-root > a,
+.pedigree-tree .tree-has-children > a,
+.pedigree-tree .tree-node > summary > a {
+  font-weight: 600;
+}
+
+/* ── Ancestry: warm red guide lines + up-arrow ────────────────────────────── */
+.pedigree-tree--anc .tree-children {
+  border-left-color: var(--anc-line);
+}
+
+.pedigree-tree--anc {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.pedigree-tree--anc::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--anc-accent);
+}
+
+.pedigree-tree--anc::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 2px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 11px solid var(--anc-accent);
+}
+
+/* ── Descendants: cool blue guide lines + down-arrow ─────────────────────── */
+/* Override warm root highlight with cool blue for descendants */
+.pedigree-tree--desc .tree-root,
+.pedigree-tree--desc details.tree-root > summary {
+  background: var(--desc-card);
+}
+
+.pedigree-tree--desc .tree-children {
+  border-left-color: var(--desc-line);
+}
+
+.pedigree-tree--desc {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.pedigree-tree--desc::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  bottom: 14px;
+  width: 2px;
+  background: var(--desc-accent);
+}
+
+.pedigree-tree--desc::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: 2px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 11px solid var(--desc-accent);
+}
+
+/* ── Region badges ─────────────────────────────────────────────────────────── */
+.region-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  vertical-align: middle;
+}
+.region-arrow {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  line-height: 1;
+}
+.region-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-family: var(--font-sans);
+  font-weight: normal;
+  padding: 0.11em 0.42em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  vertical-align: middle;
+  /* Colors come from generated inline custom props (region_badge_style); the
+     literals here are the neutral fallback for unknown places / bare badges. */
+  background: var(--rb-bg, #f0efee);
+  color: var(--rb-fg, #6b6460);
+}
+[data-theme="dark"] .region-badge {
+  background: var(--rb-bgd, #262b31);
+  color: var(--rb-fgd, #9aa1a9);
+}
+
+/* ── Attributes tags ──────────────────────────────────────────────────────────── */
+/* Curated at-a-glance badges (war service, public office, clergy, gentry).
+   Same chip shape and light/dark custom-prop pattern as the region badges, but
+   INVERTED (dark chip / pale ink in light mode, flipped in dark) with small-caps
+   type, so they scan as a different species from region pills. Per-tag colors
+   come from generated inline --tag-bg / --tag-fg / --tag-bgd / --tag-fgd props
+   (tag_badges); the neutral literals below are the fallback for an unknown /
+   misspelled slug. */
+.tag-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  vertical-align: middle;
+}
+.tag-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-family: var(--font-sans);
+  font-weight: normal;
+  padding: 0.11em 0.42em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0.05em;
+  font-variant-caps: all-small-caps;
+  line-height: 1.5;
+  vertical-align: middle;
+  background: var(--tag-bg, #6b6460);
+  color: var(--tag-fg, #f0efee);
+}
+[data-theme="dark"] .tag-badge {
+  background: var(--tag-bgd, #9aa1a9);
+  color: var(--tag-fgd, #262b31);
+}
+/* "Show attributes" OFF (settings gear): hide every attribute chip site-wide —
+   tree, explore rows, person pages, and the fetched side panel all emit
+   .tag-tags. The /attributes page's own row headings are the one exemption, or
+   the page would lose its labels. */
+html[data-hide-attributes] .tag-tags { display: none; }
+html[data-hide-attributes] .attributes-summary .tag-tags { display: inline-flex; }
+
+/* "Show research details" OFF (settings gear; the published site's default): the
+   researcher's signals step back so the family reads cleanly. The tree keeps its
+   connectors, in one neutral color instead of the parent-link status colors. */
+html[data-hide-research] .tier-meter,
+html[data-hide-research] .home-welcome .wl-sure,
+html[data-hide-research] .tier-marker,
+html[data-hide-research] .tree-row-end,
+html[data-hide-research] .edge-stubs,
+html[data-hide-research] .edge-badge,
+html[data-hide-research] .edge-pair,
+html[data-hide-research] .person-meta-status,
+html[data-hide-research] .view-row:has(#tree-legend-toggle),
+html[data-hide-research] .tree-legend { display: none; }
+html[data-hide-research] [class*="edge-"] { --edge-color: var(--st-gray); }
+/* On the home tree the Ls become plain branches: a short tick off the vertical
+   line, in its grey, with the line left whole. */
+html[data-hide-research] .pedigree-forest .tree-node[class*="edge-"] > summary::after,
+html[data-hide-research] .pedigree-forest .tree-leaf[class*="edge-"]::after {
+  border-left: none; border-bottom: 1px solid var(--border); border-radius: 0;
+}
+html[data-hide-research] .pedigree-forest .tree-children > li:has(> [class*="edge-"])::before { display: none; }
+
+/* Branch tag in the person header / side panel: the full branch name inside a
+   colored box, using the same generated branch hue the Days/Timeline swatches
+   use. Colors come from inline --bs-bg / --bs-bgd / --bs-fg custom props (same
+   approach as the region badges, and matching their chip shape); only the
+   background swaps by theme — the dark same-hue ink reads on both. */
+.branch-tag {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.11em 0.45em;
+  white-space: nowrap;
+  line-height: 1.5;
+  vertical-align: middle;
+  background: var(--bs-bg, var(--border));
+  color: var(--bs-fg, rgba(0, 0, 0, 0.6));
+}
+[data-theme="dark"] .branch-tag { background: var(--bs-bgd, var(--border)); }
+
+/* ── Region filter dropdown (home + person-page tree toolbars) ───────────── */
+
+.region-filter { position: relative; flex-shrink: 0; }
+.region-filter-btn {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.region-filter-btn:hover { color: var(--text); border-color: var(--accent); }
+.region-filter-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+/* The count span is empty until a selection is made; hide it then so it doesn't
+   add a second flex gap between the label and the caret. */
+.region-filter-count:empty { display: none; }
+/* Mobile filter-label abbreviation: the short form replaces the full one on
+   narrow screens (macro emits both; only one shows). */
+.filter-label-short { display: none; }
+@media (max-width: 720px) {
+  .filter-label-full { display: none; }
+  .filter-label-short { display: inline; }
+}
+
+.region-filter-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.8rem 0.5rem;
+  max-height: min(26rem, 70vh);
+  overflow-y: auto;
+}
+.region-filter-panel.hidden { display: none; }
+.region-filter-groups { display: flex; gap: 1.25rem; }
+.region-filter-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+  cursor: pointer;
+}
+.region-filter-group-label {
+  font: italic 400 0.85rem/1.3 var(--font-serif); color: var(--text-muted);
+  white-space: nowrap;
+}
+/* Group checkbox: same placement as the option boxes below, but muted so the
+   meta control reads differently from the per-place ones. */
+.region-filter-group-toggle {
+  cursor: pointer;
+  accent-color: var(--text-muted);
+}
+.region-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.14rem 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.region-filter-option input { accent-color: var(--accent); cursor: pointer; }
+/* Pinned Old World → New World entry: reads as its own little section above the
+   place columns, and its pill fades Europe-cool into US-warm — endpoints
+   generated at the region badges' own OKLCH lightness/chroma (hues 250 / 100),
+   so it stays kin to the place pills instead of the neutral gray fallback. */
+.region-filter-pinned {
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.immigrant-badge { background: var(--highlight); color: var(--text); }
+
+/* Person-page trees toolbar: now lives inside each tree section's <details>,
+   between the summary and the tree, so it needs only a small top gap. */
+.trees-row-topbar { margin: 0.6rem 0 0.25rem; }
+
+/* ── Spouses / siblings (flat sections on person page) ───────────────────── */
+
+.family-section-flat {
+  margin-bottom: 1.5rem;
+}
+.family-section-flat .tree-heading {
+  margin-bottom: 0.5rem;
+}
+
+/* ── Source thumbnails ───────────────────────────────────────────────────── */
+
+.sources-section {
+  margin-top: 1.5rem;
+}
+
+.sources-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+/* ── Media section ─────────────────────────────────────────────────────────
+   A page's binary-bearing sources in their own collapsible "Media" section: a
+   horizontal scroll strip (default) or an all-at-once grid. The strip⇄grid
+   toggle and prev/next arrows live on the "Media" summary bar (right-aligned,
+   like the mark-read icons on the tree bars). Image cards open the media viewer
+   (lightbox.js); the caption's (N) jumps to the source's Sources-list row.
+   Wired by media.js. */
+
+/* Controls parked at the right end of the Media summary bar. */
+.media-controls {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* text-transform/letter-spacing are inherited from the summary; reset so the
+     Strip/Grid labels read normally. */
+  text-transform: none;
+  letter-spacing: 0;
+}
+.media-nav { display: inline-flex; gap: 0.25rem; }
+.media-arrow {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.media-arrow:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
+.media-arrow:disabled { opacity: 0.35; cursor: default; }
+.media-viewtoggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.media-viewtoggle .media-view-btn { border: none; padding: 0.2rem 0.55rem; font-size: 0.72rem; }
+.media-view-btn + .media-view-btn { border-left: 1px solid var(--border); }
+/* Grid mode has no horizontal scroll (and a collapsed section has nothing to
+   scroll), so hide the stepper arrows in both cases. */
+.media-section--grid .media-nav,
+.media-section:not([open]) .media-nav { display: none; }
+
+.media-strip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  gap: 0.85rem;
+  padding-bottom: 0.35rem;   /* keep the scrollbar off the captions */
+}
+/* Grid: every card visible at once, wrapping to the content width. */
+.media-strip--grid {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+.media-card {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  margin: 0;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  padding: 5px;
+  background: color-mix(in srgb, var(--bg) 60%, white);
+  position: relative;
+  transition: border-color 0.15s;
+}
+[data-theme="dark"] .media-card { background: var(--surface); }
+.media-card:hover { border-color: var(--text-muted); }
+.media-card > a { display: block; }
+/* Doc cards stay a whole-card link (jump to the Sources row). Image cards
+   don't: their image opens the viewer, and the corner button + caption ref are
+   independently clickable, so no card-covering overlay. */
+.media-card--doc > a::after { content: ""; position: absolute; inset: 0; }
+
+/* Corner buttons on an image card (top-right stack, shown on hover / always on
+   touch): document icon → the source's own /source/ page, external-link icon →
+   the raw image in a new tab. Same icon semantics as the media viewer's bar. */
+.media-card-actions {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.media-card:hover .media-card-actions,
+.media-card-actions:focus-within { opacity: 1; }
+.media-card-action {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  transition: background 0.15s;
+}
+.media-card-action svg { display: block; }
+.media-card-action:hover { background: rgba(0, 0, 0, 0.85); }
+@media (hover: none) {
+  .media-card-actions { opacity: 1; }
+}
+.media-card img {
+  height: 240px;
+  width: auto;
+  margin-inline: auto;   /* a narrow scan sits centered in its mat */
+  min-width: 120px;
+  max-width: 380px;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.15s;
+}
+.media-card:hover img { opacity: 0.82; }
+.media-card figcaption {
+  padding: 0.4rem 0.55rem;
+  max-width: 380px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+.media-card figcaption .source-doc-type {
+  display: block;
+  font-size: 0.65rem;
+  margin-top: 0.1rem;
+}
+/* Parenthetical reference after an image title: a quiet link down to the
+   source's row in this page's Sources list (scoped scroll in lightbox.js). */
+.media-ref {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.media-ref:hover { color: var(--accent); text-decoration: underline; }
+.media-card--doc .doc-thumb-icon {
+  width: 185px;
+  height: 240px;
+  display: grid;
+  place-items: center;
+  background: var(--highlight);
+  color: var(--accent);
+  transition: background 0.15s;
+}
+.media-card--doc:hover .doc-thumb-icon { background: var(--border); }
+.media-card--doc .doc-thumb-icon svg { width: 46px; height: 46px; }
+@media (max-width: 700px) {
+  .media-card img { height: 180px; max-width: 280px; }
+  .media-card--doc .doc-thumb-icon { width: 140px; height: 180px; }
+}
+
+/* ── Media viewer (lightbox) ─────────────────────────────────────────────────
+   One global overlay (base.html) any image opens over a dark scrim: a big
+   centered image, prev/next, a browsable thumbnail strip, and buttons to the
+   source's page / the raw image. Driven by lightbox.js. Deliberately a single
+   dark look in both themes (standard for a media viewer). */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+}
+.lightbox[hidden] { display: none; }
+body.lightbox-open { overflow: hidden; }
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  cursor: zoom-out;
+}
+.lightbox-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem 0.8rem 1rem;
+  box-sizing: border-box;
+  pointer-events: none;   /* let clicks fall through to the backdrop… */
+}
+.lightbox-panel > * { pointer-events: auto; }   /* …except the actual chrome */
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.2rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-sans);
+}
+.lightbox-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox-count {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+/* The (N) after the title: closes the viewer and jumps to the source's row in
+   the page's Sources list. */
+.lightbox-refnum {
+  flex-shrink: 0;
+  margin-left: -0.5rem;   /* snug against the title, matching the strip captions */
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.lightbox-refnum:hover { color: #fff; text-decoration: underline; }
+.lightbox-refnum[hidden] { display: none; }
+.lightbox-tools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+.lightbox-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.1rem;
+  padding: 0 0.7rem;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.lightbox-tool:hover { background: rgba(255, 255, 255, 0.24); }
+.lightbox-tool[hidden] { display: none; }
+.lightbox-close { width: 2.1rem; padding: 0; font-size: 1.9rem; }
+@media (max-width: 700px) {
+  .lightbox-tool-label { display: none; }
+  .lightbox-tool { width: 2.1rem; padding: 0; }
+}
+
+/* The arrows float OVER the image's edges (not in the flex flow), so a wide
+   image can use the full stage width without pushing them off-screen. */
+.lightbox-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 2.8rem;
+  height: 2.8rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.lightbox-prev { left: 0.5rem; }
+.lightbox-next { right: 0.5rem; }
+.lightbox-arrow svg { display: block; }
+.lightbox-arrow:hover { background: rgba(0, 0, 0, 0.75); }
+.lightbox-arrow[hidden] { display: none; }
+
+/* Light metadata line under the image (document type · date · place). */
+.lightbox-caption {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  min-height: 1rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox-thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-bottom: 0.15rem;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.lightbox-thumbs[hidden] { display: none; }
+.lightbox-thumb {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid transparent;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.lightbox-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lightbox-thumb:hover { opacity: 0.85; }
+.lightbox-thumb.is-active { opacity: 1; border-color: var(--accent); }
+@media (max-width: 700px) {
+  .lightbox-arrow { width: 2.2rem; height: 2.2rem; }
+  .lightbox-arrow svg { width: 20px; height: 20px; }
+  .lightbox-thumb { width: 46px; height: 46px; }
+}
+
+.source-doc-card {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  min-width: 140px;
+  max-width: 200px;
+}
+/* Text doc cards in the sources grid are whole-card click targets too: stretch
+   the title link over the card. Scoped to .sources-grid so topic cards (which
+   are their own single <a>) are untouched. */
+.sources-grid .source-doc-card { position: relative; transition: border-color 0.15s; }
+.sources-grid .source-doc-card:has(a.source-doc-link:hover) { border-color: var(--accent); }
+.sources-grid a.source-doc-link::after { content: ""; position: absolute; inset: 0; }
+.source-doc-link { font-weight: 600; }
+.source-doc-title { color: var(--text-muted); margin-top: 0.2rem; }
+.source-doc-type {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* ── Sources list ─────────────────────────────────────────────────────────
+   One continuous list of a page's sources: numbered references (each row the
+   #src-N target of the body superscripts and the media strip) then the
+   attached-but-uncited rows under a quiet divider. Each row: number, a small
+   thumbnail (or doc icon), the citation, a metadata line — and the whole row
+   links to the note's /source/ page via the stretched .source-ref-link. */
+.source-references {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  /* Two newspaper columns (fill down, then across) when each column can get a
+     comfortable row width — one column in the side panel and on narrow screens. */
+  columns: 2 380px;
+  column-gap: 2rem;
+}
+.source-ref {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  break-inside: avoid;
+  /* Jump headroom: the topbar plus the condensed person bar that slides in
+     under it once the page has scrolled (which it always has after a citation
+     jump), plus a breath. */
+  scroll-margin-top: calc(var(--topbar-h) + var(--compact-bar-h) + 1rem);
+  transition: background 0.15s;
+}
+/* Inside the side panel the scroll container is the panel itself: no topbar,
+   just the panel's own sticky compact bar. */
+.panel-scroll .source-ref { scroll-margin-top: calc(var(--compact-bar-h) + 1rem); }
+.source-ref:last-child { border-bottom: none; }
+.source-ref:hover { background: var(--surface); }
+/* A set-aside note (`hidden: true`) has no /source/ page: keep the citation, drop
+   the hover affordance so the row doesn't read as clickable. */
+.source-ref--nolink:hover { background: none; }
+.source-ref-num {
+  flex: 0 0 1.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: right;
+  padding-top: 0.45rem;
+}
+.source-ref-thumb {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.source-ref-thumb--doc {
+  display: grid;
+  place-items: center;
+  background: var(--highlight);
+  color: var(--accent);
+}
+.source-ref-thumb--doc svg { width: 22px; height: 22px; }
+.source-ref-body { min-width: 0; }
+.source-ref-citation {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+/* Links inside a citation stay clickable above the stretched row link. */
+.source-ref-citation a { position: relative; z-index: 1; }
+.source-ref-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.source-ref-meta-item + .source-ref-meta-item::before {
+  content: "·";
+  margin-right: 0.55rem;
+  opacity: 0.6;
+}
+/* Whole-row click target to the source page. */
+.source-ref-link { position: absolute; inset: 0; }
+/* Arrival flash when a body superscript or media-strip card jumps here. The
+   :target rule covers direct #src-N deep links; .src-flash is applied by
+   media.js on every in-page citation jump. Held bright with an accent edge
+   bar for over a second, then a slow fade, so the row is unmissable even
+   after the smooth scroll settles. */
+.source-ref:target,
+.source-ref.src-flash { animation: src-flash 3s ease-out; }
+@keyframes src-flash {
+  0%, 45% { background: var(--highlight); box-shadow: inset 3px 0 0 var(--accent); }
+  100%    { background: transparent; box-shadow: inset 3px 0 0 transparent; }
+}
+
+.source-uncited { margin-top: 1.1rem; }
+.source-uncited-head {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  margin: 0 0 0.1rem;
+}
+.source-references--uncited .source-ref-num { flex-basis: 1.4rem; }
+
+/* Grade chip (A = kept document/image, B = transcription, C = citation stub) —
+   shared by the Sources list rows and the source page header. */
+.source-grade {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--surface);
+}
+.source-grade--a { color: var(--accent); border-color: var(--accent); }
+
+/* ── Source-note page ─────────────────────────────────────────────────────── */
+
+.source-page { max-width: 760px; }
+.source-hero {
+  display: block;
+  margin: 0.5rem 0 1.25rem;
+}
+.source-hero img {
+  max-width: 100%;
+  max-height: 70vh;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.source-backlinks {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0 1.25rem;
+}
+
+/* Prominent "View original document" call-to-action for non-image sources
+   (PDFs, external links) — replaces the old plain text link. */
+.doc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1.5rem;
+  padding: 0.7rem 1.05rem 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.doc-cta:hover {
+  border-color: var(--accent);
+  background: var(--highlight);
+}
+.doc-cta-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--highlight);
+  color: var(--accent);
+}
+.doc-cta:hover .doc-cta-icon { background: var(--bg); }
+.doc-cta-icon svg { width: 26px; height: 26px; }
+.doc-cta-text {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  line-height: 1.25;
+}
+.doc-cta-title { font-weight: 600; font-size: 0.92rem; color: var(--link); }
+.doc-cta:hover .doc-cta-title { color: var(--link-hover); }
+.doc-cta-sub {
+  font: italic 400 0.9rem/1.4 var(--font-serif); color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* ── Vault pages (Family Tree, Timeline, etc.) ───────────────────────────── */
+
+.vault-page-header {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.vault-page-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.vault-page-body h1,
+.vault-page-body h2 {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  margin: 2rem 0 0.65rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}.vault-page-body h3 { font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text); margin: 1.4rem 0 0.4rem; }
+
+.vault-page-body p { margin-bottom: 0.8rem; }
+.vault-page-body ul,
+.vault-page-body ol { margin: 0 0 0.8rem 1.3rem; }
+.vault-page-body li { margin-bottom: 0.2rem; }
+
+.vault-page-body pre,
+.vault-page-body pre code {
+  font-family: "Menlo", "Consolas", "Courier New", monospace;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  overflow-x: auto;
+  display: block;
+  white-space: pre;
+}
+.vault-page-body pre code {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+.vault-page-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  margin-bottom: 1.5rem;
+}
+.vault-page-body th {
+  font: italic 400 0.9rem/1.4 var(--font-serif); color: var(--text-muted);
+  text-align: left;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+}
+.vault-page-body td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.vault-page-body tr:last-child td { border-bottom: none; }
+
+/* ── Home page two-column split (tree + person panel) ────────────────────── */
+
+.home-split {
+  --tree-col-width: 380px;
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+}
+
+/* Default: tree fills full width */
+.home-tree-col { flex: 1; min-width: 0; }
+
+/* Panel opens: tree gets fixed width, panel fills rest */
+body.panel-open .home-tree-col {
+  flex: none;
+  width: var(--tree-col-width);
+  min-width: 0;
+}
+body.panel-open main.content { max-width: none; }
+
+/* Drag handle (hidden until panel opens) */
+.resize-handle {
+  display: none;
+  width: 6px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: var(--border);
+  margin: 0 0.5rem;
+  align-self: stretch;
+  min-height: 60px;
+  transition: background 0.15s;
+}
+.resize-handle:hover { background: var(--accent); opacity: 0.5; }
+body.panel-open .resize-handle { display: block; }
+body.resizing { cursor: col-resize !important; user-select: none; }
+body.resizing .resize-handle { background: var(--accent); opacity: 0.5; }
+
+/* Person detail panel */
+.person-panel {
+  flex: 1;
+  min-width: 300px;
+  position: sticky;
+  /* Pin below the global topbar (not at the viewport top) so the panel header
+     isn't clipped behind it once the page scrolls. */
+  top: calc(var(--topbar-h) + 0.75rem);
+  max-height: calc(100vh - var(--topbar-h) - 1.5rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.person-panel.hidden { display: none; }
+
+/* The fragment is injected into a wrapper div (#panel-content on home,
+   #person-panel-content on the person page); it must pass the flex column
+   through so the header stays put and only the body scrolls. */
+#panel-content,
+#person-panel-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Content pages (Names / Days / Timeline) docked-panel split ────────────────
+   Mirror of .home-split, but the page content flexes and the panel takes a fixed,
+   resizable width on the right (vs the home tree, where the tree is the fixed col).
+   Reuses the shared .resize-handle / .person-panel / #panel-content rules above,
+   plus the body.panel-open main max-width rule. */
+.panel-split {
+  --panel-width: 460px;
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+}
+.panel-split > .panel-host-content { flex: 1; min-width: 0; }
+body.panel-open .panel-split > .person-panel {
+  flex: none;
+  width: var(--panel-width);
+  min-width: 0;
+}
+/* Generic open-row highlight for the content pages (home keeps .tree-selected). */
+.panel-selected > a[data-panel],
+.panel-selected.tree-leaf,
+li.panel-selected { background: var(--highlight); }
+
+/* ── Person full-page split layout ─────────────────────────────────────────── */
+.person-split {
+  --person-col-width: 600px;
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+}
+
+.person-main-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.person-split.panel-open .person-main-col {
+  flex: none;
+  width: var(--person-col-width);
+  min-width: 0;
+}
+.person-split.panel-open .person-resize-handle { display: block; }
+
+/* Full person header. It is NOT sticky: it scrolls away with the content (so its
+   height never changes and nothing reflows). The condensed .person-compact-bar
+   below fades in to keep the name + actions reachable once it leaves. */
+.person-sticky-header {
+  position: relative;   /* containing block for the absolute .person-page-actions */
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 0 0.75rem;
+  margin-bottom: 1rem;
+}
+.person-sticky-header .breadcrumb { margin-bottom: 0.4rem; }
+.person-sticky-header .person-header { margin-bottom: 0; }
+
+/* Condensed bar that pins just below the topbar once the full header scrolls
+   away. It is sticky and in normal flow inside .person-main-col, so it inherits
+   the content column's left edge and width automatically — correct in the normal
+   view, the narrow view, and the panel-open / drag-resized-column state, with no
+   hardcoded offsets. A fixed height + matching negative margin-bottom mean it
+   reserves zero net space in the flow, so it overlays the content beneath it and
+   nothing jumps when it appears/disappears. */
+.person-compact-bar {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 30;                  /* above body content; topbar (200) sits above it but they never overlap */
+  height: var(--compact-bar-h);
+  margin-bottom: calc(-1 * var(--compact-bar-h));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.person-compact-bar.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.person-compact-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 100%;
+  padding: 0 1.1rem;
+}
+.person-compact-avatar {
+  width: 30px; height: 30px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.person-compact-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1 1 auto; min-width: 0;
+}
+.person-compact-actions {
+  display: flex; align-items: center; gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
+
+/* Browse link in toolbar */
+.browse-link {
+  font-style: normal;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.browse-link:hover { color: var(--link-hover); }
+
+/* Highlight selected tree row */
+.pedigree-tree .tree-node.tree-selected > summary,
+.pedigree-tree .tree-leaf.tree-selected {
+  background: var(--highlight);
+}
+
+/* Surname highlight (from person-page surname links: /?highlight=Surname) */
+.pedigree-tree .tree-dimmed > summary,
+.pedigree-tree .tree-leaf.tree-dimmed { opacity: 0.55; }
+.pedigree-tree .tree-node.tree-surname-match > summary a[data-panel],
+.pedigree-tree .tree-leaf.tree-surname-match a[data-panel] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.highlight-banner.hidden { display: none; }
+.highlight-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.highlight-banner strong { color: var(--accent); }
+.highlight-banner button {
+  margin-left: auto;
+  cursor: pointer;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--text-muted);
+  padding: 0.1rem 0.5rem;
+}
+.highlight-banner button:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── Panel interior ──────────────────────────────────────────────────────── */
+
+/* Full header. It lives inside .panel-scroll and scrolls away with the content;
+   the .panel-compact-bar below pins a condensed name in its place. */
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding: 1rem 3.25rem 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* The panel's scrolling region (now holds the header too). */
+.panel-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  padding-bottom: 2rem;
+}
+
+/* Condensed bar pinned at the top of the scroll region; fades in once the full
+   header scrolls out (toggled by initPanelHeader). A fixed height + matching
+   negative margin reserve zero flow space, so it overlays content without a jump.
+   z-index sits below .panel-actions so the pinned action icons stay on top. */
+.panel-compact-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--compact-bar-h);
+  margin-bottom: calc(-1 * var(--compact-bar-h));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 3.25rem 0 1rem;   /* right padding clears the pinned actions */
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(-110%);
+  pointer-events: none;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.panel-compact-bar.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.panel-compact-avatar {
+  width: 26px; height: 26px;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.panel-compact-name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1 1 auto; min-width: 0;
+}
+.panel-header-text {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.panel-name {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: normal;
+  margin-bottom: 0.3rem;
+  line-height: 1.25;
+}
+.panel-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+}
+.panel-actions {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  z-index: 2;                  /* above the sticky .panel-compact-bar */
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.panel-fullpage {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+  text-decoration: none;
+  line-height: 1;
+  padding: 0.2rem 0.3rem;
+}
+.panel-fullpage:hover { color: var(--accent); background: var(--border); }
+.panel-close {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+}
+.panel-close:hover { background: var(--border); color: var(--text); }
+
+.panel-section {
+  padding: 0 1rem;
+  overflow-x: auto;
+}
+/* Uniform spacing between the panel's collapsible bars. The panel wraps body, Sources, and
+   trees in separate .panel-section blocks; with top-only margins each bar contributes one
+   consistent gap whether or not it sits in its own wrapper (matches the body-section gaps). */
+.panel-scroll .body-section { margin: 1.5rem 0 0; }
+.panel-section-title {
+  font: 400 1.02rem/1.3 var(--font-serif); color: var(--text);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 1rem 2.5rem;
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+}
+.site-footer a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.site-footer a:hover {
+  color: var(--link-hover);
+}
+.site-footer a.active {
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  /* Stack tree over panel, and stretch the columns to the screen width (the
+     desktop align-items:flex-start would otherwise size .home-tree-col to the
+     tree's full content width, scrolling the whole page sideways). Constrained
+     to screen width, the tree scrolls inside .pedigree-tree's own overflow-x. */
+  .home-split, .panel-split { flex-direction: column; align-items: stretch; }
+  .home-tree-col, .pedigree-forest, .pedigree-side { max-width: 100%; min-width: 0; }
+  .resize-handle { display: none !important; }
+  body.panel-open .home-tree-col { flex: 1; width: auto; }
+  .person-panel { width: 100%; position: static; max-height: 70vh; }
+}
+
+/* ── Mobile chrome (phones / small screens) ──────────────────────────────────
+   Keeps the tree/names toolbars and the region dropdown on-screen, lets wide
+   content tables scroll on their own, and enlarges the cramped inline tap
+   targets. The tree itself is still allowed to overflow (it has overflow-x). */
+@media (max-width: 720px) {
+  /* Toolbar stays inline here: the compact search keeps its width beside the
+     controls (it only takes its own full-width row on very narrow phones below). */
+  .tree-topbar { gap: 0.5rem 0.6rem; }
+
+  /* The person header stacks: portrait, then the name at full width under it. */
+  .person-header { align-items: flex-start; }
+  .person-header-text { flex-basis: 100%; }
+  .person-avatar { width: 116px; height: 145px; padding: 5px; }
+  .person-name { font-size: 2.1rem; }
+
+  /* Region dropdown: anchor to the button's left edge (it sits on the left after
+     the toolbar wraps) so it opens rightward on-screen instead of off the left,
+     and never grow wider than the viewport. */
+  .region-filter-panel {
+    left: 0;
+    right: auto;
+    max-width: calc(100vw - 1.5rem);
+    overflow-x: auto;
+  }
+
+  /* Wide content tables scroll horizontally instead of stretching the page. */
+  .person-body table,
+  .vault-page-body table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Roomier tap target for the inline per-row expand/collapse arrows. */
+  .pedigree-tree .ec-btn {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.5rem;
+  }
+  .tree-node > summary,
+  .tree-leaf { padding: 0.15rem 0; }
+
+  /* Person header: big avatar with name/meta beside it at rest. The shared
+     .person-compact-bar (sticky, in-flow) handles the pinned condensed bar at all
+     widths; only the at-rest header sizing differs on phones. */
+  .person-header-text { flex: 1 1 0; min-width: 0; }  /* sit beside the 104px avatar, don't wrap below */
+  .person-name { font-size: 1.6rem; }
+}
+
+/* Very narrow phones: only here does the search give up the inline row and go
+   full-width, with the controls wrapping beneath it. */
+@media (max-width: 360px) {
+  .tree-topbar .search-field,
+  .explore-toolbar .search-field {
+    flex: 1 1 100%;
+    margin-left: 0;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* ── Dark theme ──────────────────────────────────────────────────────────────
+   Applied when <html data-theme="dark">. Every surface reads from a token, so
+   this block is the only place dark colors live. The toggle + pre-paint script
+   live in base.html. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* surfaces */
+  --bg:              #181817;   /* main page — near-black (darkest), neutral */
+  --surface:         #252320;   /* topbar/cards — lightest */
+  --border:          #33302b;
+  --highlight:       #2a2723;
+  /* text */
+  --text:            #f2f1ee;
+  --text-muted:      #c8c2b8;   /* lighter so secondary text is legible on dark bg */
+  --extlink:         #b3ada3;   /* external ref links — slightly recessive but readable */
+  /* accent */
+  --accent:          #c7a76e;   /* muted gold — controls (active/hover) */
+  --link:            #c7a76e;   /* links share the accent gold */
+  --link-hover:      #d3b27e;   /* subtle shift on hover */
+  --link-underline:  rgba(199,167,110,0.35);
+  --link-seen:       #8a857b;   /* already-viewed people — faded warm gray, recedes */
+  --link-seen-underline: rgba(138,133,123,0.30);
+  /* ancestry (warm) / descendants (cool) */
+  --anc-card:        #221f1c;
+  --anc-line:        rgba(190,140,115,0.50);
+  --anc-accent:      rgba(190,140,115,0.70);
+  --desc-card:       #1c232c;
+  --desc-line:       rgba(120,160,200,0.50);
+  --desc-accent:     rgba(120,160,200,0.70);
+  /* green "born" accent, reused by the calendar/timeline born pills */
+  --tier-strong:     #8fc59e;
+  --tier-strong-bg:  #24332a;
+  /* evidence-signal meter — filled bars colored by tier (brightened for dark) */
+  --tier-bar-strong:      #8fc59e;
+  --tier-bar-moderate:    #d9bb62;
+  --tier-bar-speculative: #e29482;
+  --tier-meter-on:   #b8b1a5;
+  --tier-meter-off:  #45423b;
+  /* research-status rings (lightened for dark) */
+  --rs-active:     #94b2e3;
+  --rs-open:       #8fc59e;
+  --rs-stalled:    #d9bb62;
+  --rs-exhausted:  #e4a26c;
+  --rs-brick-wall: #e29482;
+  /* Person-status model palette (lightened for dark) */
+  --st-gray:   #9c968b;
+  --st-brown:  #c9976a;
+  --st-red:    #e29482;
+  --st-purple: #c7a0cb;
+  --st-blue:   #94b2e3;
+  --st-orange: #e4a26c;
+  --st-yellow: #d9bb62;
+  --st-green:  #8fc59e;
+  /* callouts (lightened for dark) */
+  --callout-note-bar:        #94b2e3;
+  --callout-note-bg:         rgba(148,178,227,0.08);
+  --callout-note-title:      #94b2e3;
+  --callout-important-bar:   #e29482;
+  --callout-important-bg:    rgba(226,148,130,0.08);
+  --callout-important-title: #e29482;
+  --callout-warning-bar:     #d9bb62;
+  --callout-warning-bg:      rgba(217,187,98,0.08);
+  --callout-warning-title:   #d9bb62;
+}
+
+/* ── Callouts (Obsidian > [!note] blocks) ────────────────────────────────────
+   Each .callout--<type> sets the three --callout-bar/bg/title tokens the base
+   rule reads. Unknown types fall back to the note styling defined on .callout. */
+.callout {
+  --callout-bar:   var(--callout-note-bar);
+  --callout-bg:    var(--callout-note-bg);
+  --callout-title: var(--callout-note-title);
+  margin: 1rem 0;
+  padding: 0.7rem 0.95rem;
+  border-left: 2px solid var(--callout-bar);
+  background: var(--callout-bg);
+}
+.callout--important {
+  --callout-bar:   var(--callout-important-bar);
+  --callout-bg:    var(--callout-important-bg);
+  --callout-title: var(--callout-important-title);
+}
+.callout--warning, .callout--caution {
+  --callout-bar:   var(--callout-warning-bar);
+  --callout-bg:    var(--callout-warning-bg);
+  --callout-title: var(--callout-warning-title);
+}
+.callout-title {
+  font-weight: 700;
+  color: var(--callout-title);
+  line-height: 1.4;
+}
+/* tighten spacing between the title and the body */
+.callout-title + * { margin-top: 0.35rem; }
+.callout > :last-child { margin-bottom: 0; }
+
+/* ── Names page (/names) ─────────────────────────────────────────────────── */
+
+/* Branch color key: a small legend under the title. Items hide as their branch
+   is filtered out (names.js keeps it in step with the top-bar branch filter). */
+.names-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1.3rem;
+}
+.names-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.names-key-item.hidden { display: none; }
+
+/* Small color chip in a branch's bar color. Used by the Names key, the branch
+   bars, and the top-bar branch-filter dropdown options. */
+.fname-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.42em;
+  margin-right: 0.3rem;
+  vertical-align: baseline;
+}
+
+.names-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.4rem;
+}
+.names-tab {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.45rem 0.9rem;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.names-tab:hover { color: var(--text); }
+.names-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* Compact stand-in for the tab row; only shown once the three labels can no
+   longer fit on one line (see the narrow-screen rule below). */
+.names-tab-select { display: none; }
+@media (max-width: 360px) {
+  .names-tabs { display: none; }
+  .names-tab-select {
+    display: block;
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.names-groupby {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.groupby-btn {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  padding: 0.35rem 0.7rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: none;
+  cursor: pointer;
+}
+.groupby-btn + .groupby-btn { border-left: 1px solid var(--border); }
+.groupby-btn.active { background: var(--accent); color: var(--bg); font-weight: 600; }
+
+.names-pane.hidden { display: none; }
+
+.names-group {
+  margin-bottom: 1.4rem;
+  /* Jump-bar targets land below the pinned toolbar + letter row. */
+  scroll-margin-top: calc(var(--topbar-h) + 6.5rem);
+}
+
+/* Letter jump bar (Names page), mirroring the Days month-jump pills; letters
+   with no visible cards under the current filters render disabled. */
+.names-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.names-jump.hidden { display: none; }
+.names-jump-link {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+.names-jump-link:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.names-jump-link:disabled { opacity: 0.4; cursor: default; }
+/* Narrow screens: the letters wrap into a tall block inside the frozen toolbar,
+   eating the viewport. Keep them on one horizontally-scrollable line instead. */
+@media (max-width: 720px) {
+  .names-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .names-jump::-webkit-scrollbar { display: none; }
+  .names-jump-link { flex: 0 0 auto; }
+}
+.names-group.hidden { display: none; }
+.names-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.5rem;
+}
+/* Per-group expand/collapse control sits at the right of the section header,
+   muted until hovered (the cards are the focus, not the control). */
+.names-group-head .ec-control { margin-left: auto; opacity: 0.55; transition: opacity 0.12s; }
+.names-group-head:hover .ec-control,
+.names-group-head .ec-control:focus-within { opacity: 1; }
+/* The same header style doubles as the collapsible section summary on the Days
+   months and Timeline centuries: keep the shared caret, drop the gray hover bar. */
+summary.names-group-head { padding: 0.35rem 0 0.2rem; }
+summary.names-group-head:hover { background: none; color: var(--accent); }
+.names-groups.hidden { display: none; }
+
+/* ── Attributes page ──────────────────────────────────────────────────────────── */
+/* Tag rows reuse the names-page segmented count bars (.name-bars/.name-bar/
+   .name-count) and per-person swatch (.bearer-swatch); people render as the
+   shared .person-row (below). */
+.attributes-group { margin-bottom: 1.6rem; }
+.attributes-group.hidden { display: none; }
+.attributes-row { border-top: 1px solid var(--border); }
+.attributes-group .attributes-row:last-of-type { border-bottom: 1px solid var(--border); }
+.attributes-row.hidden { display: none; }
+.attributes-row > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.3rem;
+  /* Pull the right-aligned info (branch bars, counts) in to a readable distance
+     from the left text instead of the far window edge. Right padding rather than
+     a width cap, so the row box still spans the full page width — the whole row
+     stays clickable and the hover/focus highlight covers it — and the expanded
+     detail beneath flows full width. On rows narrower than ~46rem the max()
+     collapses to the normal padding and the info is edge-aligned. Names rows
+     (summary.name-row) do the same. */
+  padding-right: max(0.3rem, calc(100% - 46rem));
+  font-weight: normal;
+}
+.attributes-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Fixed label column: every row's bars start at the same x (bar-chart
+     alignment) instead of drifting with the label's length. Long labels wrap
+     onto a second line inside the column; the 45% keeps the column proportional
+     once the row itself gets narrow. */
+  flex: 0 0 min(22rem, 45%);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.attributes-title {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.attributes-people {
+  list-style: none;
+  margin: 0.1rem 0 0.7rem;
+  padding: 0 0 0 1.5rem;
+}
+/* ── Standardized person row (_person_row.html) ───────────────────────────────
+   The shared anatomy every Explore page lists people with: branch swatch ·
+   linked name · dates · region badges · attribute badges · optional tag ·
+   descriptor. Pages keep their own hook classes on the row (cal-event,
+   tl-event, name-bearer, gen-member) for page JS and type-specific pieces. */
+.person-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  padding: 0.16rem 0;
+}
+.person-row.hidden { display: none; }
+.person-row .bearer-swatch { position: relative; top: 1px; }
+/* Name, dates, and descriptor flow as inline text so a long descriptor wraps with
+   a hanging indent under the name (not back under the swatch). */
+.person-row-text { flex: 1 1 auto; min-width: 0; line-height: 1.5; }
+.person-row-text a { white-space: nowrap; }
+.person-row-dates { color: var(--text-muted); font-size: 0.8rem; }
+.person-row-desc { color: color-mix(in srgb, var(--text-muted) 80%, var(--text)); font-size: 0.82rem; }
+/* Small uppercase qualifier after the badges ("spouse", "middle", "nickname"). */
+.person-row-tag {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0 0.3em;
+}
+/* A spouse sharing the entry nests under their partner: indented, with a
+   connector elbow so the pairing reads at a glance. */
+.person-row-paired { margin-left: 1.5rem; position: relative; }
+.person-row-paired::before {
+  content: "";
+  position: absolute;
+  left: -0.9rem;
+  top: -0.1rem;
+  bottom: 0.55rem;
+  width: 0.6rem;
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+/* Already-viewed people read muted gold on every row (seen.js), matching the tree. */
+.person-row a.seen { color: var(--link-seen); }
+.person-row a.seen:hover { color: var(--link-hover); }
+
+/* Regions page: Places | Immigrants panes + New/Old World groups reuse the
+   Attributes row/people classes; only the pane/group hiding is new. */
+.regions-pane.hidden { display: none; }
+.regions-group.hidden { display: none; }
+/* Mobile: caret + badge + bars + count share the first line (bars and count
+   right-aligned); the explainer title drops to a second line under the badge and
+   wraps. Regions rows (same classes, badge only) are just the first line. The
+   .attributes-summary wrapper dissolves (display: contents) so the badge and
+   title place as grid items themselves. */
+@media (max-width: 540px) {
+  .attributes-row > summary {
+    display: grid;
+    /* The badge column floors at min-content — otherwise the 1fr collapses
+       before the bars shrink and the bars paint over the badge. */
+    grid-template-columns: auto minmax(min-content, 1fr) auto auto;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+  .attributes-row > summary::before { grid-row: 1; grid-column: 1; }
+  .attributes-summary { display: contents; }
+  /* The freed badge lands in the stretchy 1fr column; keep it content-sized. */
+  .attributes-summary > * { justify-self: start; }
+  .attributes-row > summary .name-bars { grid-row: 1; grid-column: 3; justify-self: end; }
+  .attributes-row > summary .name-count { grid-row: 1; grid-column: 4; }
+  .attributes-title { grid-row: 2; grid-column: 2 / -1; }
+}
+/* One full-width name card per row, so long bearer lists (now full person rows
+   with descriptors) have the whole line to unfold into. */
+.names-cards { min-width: 0; }
+
+/* ── Research pages (Sources / Context / Hypotheses): full-width responsive grids.
+   Unlike the Names page's fixed two columns, cards flow into as many columns as the
+   window allows (auto-fill), so there's no wasted whitespace and no narrow cap. ── */
+main.content:has(.research-page) { max-width: var(--page-wide); }
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--research-card-min, 240px)), 1fr));
+  gap: 0.7rem;
+  align-items: start;
+}
+/* In the grid, cards stretch to fill their track rather than the 200px list cap. */
+.research-page .source-doc-card { max-width: none; min-width: 0; width: auto; }
+/* Filtering (branch filter + search) and regrouping in research.js mark non-matching
+   cards and emptied group sections with .hidden — these rules make that visible. */
+.research-card.hidden { display: none; }
+.research-group.hidden { display: none; }
+/* Source card: thumbnail to the left of a stacked title / preview / tags body. */
+.research-page .source-card { display: flex; flex-direction: row; gap: 0.6rem; align-items: flex-start; }
+.research-page .source-card .research-thumb {
+  flex: 0 0 auto; width: 84px; height: 84px; object-fit: cover; margin-bottom: 0;
+}
+.research-page .source-card-body {
+  display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; flex: 1 1 auto;
+}
+/* Card preview line + tag row (these lived in research.html's inline <style> before
+   the page was split into its own template). */
+.research-card .research-preview {
+  display: block; font-family: var(--font-sans); font-size: 0.72rem;
+  color: var(--text-muted); line-height: 1.4;
+}
+.research-card .topic-card-meta { margin-top: 0.3rem; }
+
+/* ── Page intros ──────────────────────────────────────────────────────────────
+   One intro style for the Explore pages (.page-intro) and the hub landing pages
+   (.hub-intro, kept as an alias for the Research/Details hubs): muted sans at a
+   readable cap, independent of the full-width page body. */
+.page-intro,
+.hub-intro {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  max-width: 46rem;
+  margin: 0 0 1.5rem;
+  line-height: 1.5;
+}
+.page-intro em { font-style: italic; color: var(--text); }
+.hub-export { margin-top: 2rem; }
+.hub-export a { color: var(--link); }
+
+/* ── Hub landing pages (Explore / Research): a card per sub-page + description. ── */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.12s, background 0.12s, transform 0.12s;
+}
+.hub-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.hub-card-head { display: flex; align-items: center; gap: 0.6rem; }
+.hub-card-icon { width: 26px; height: 26px; flex: 0 0 auto; color: var(--accent); }
+.hub-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--text);
+}
+.hub-card:hover .hub-card-title { color: var(--accent); }
+.hub-card-desc {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+/* Muted stats line at the card's foot ("87 places · 42 immigrants"). */
+.hub-card-stats {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+/* ── Generations page: one row per generation — coverage bar + shrinking DNA-share
+     chip. Column widths are shared through a grid so the three columns line up
+     across rows; on narrow screens each row restacks vertically. ── */
+.gen-table {
+  font-family: var(--font-sans);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.4rem 1.1rem;
+}
+.gen-head, .gen-summary {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(9rem, 13rem) minmax(16rem, 1fr) minmax(12rem, 15rem);
+  gap: 1rem;
+  align-items: center;
+}
+.gen-head {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  padding: 0.55rem 0 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.gen-row { padding: 0; margin-bottom: 0; }
+.gen-row + .gen-row { border-top: 1px solid var(--border); }
+/* Grid lives on an inner wrapper (.gen-summary), not <summary> itself: Chromium
+   otherwise places the disclosure marker as the first grid cell and shifts every
+   column right. Suppress the native marker AND the site's global
+   `details summary::before` caret; the single visible caret is .gen-caret in the
+   grid. display:block keeps the summary off list-item so no marker box adds height. */
+.gen-row > summary {
+  display: block;
+  padding: 0.55rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.gen-row > summary::-webkit-details-marker { display: none; }
+.gen-row > summary::before { content: none; }
+.gen-row > summary:hover { background: transparent; }
+.gen-caret {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  transition: transform 0.12s ease;
+}
+.gen-row[open] > summary .gen-caret { transform: rotate(90deg); }
+.gen-label { display: flex; flex-direction: column; min-width: 0; }
+.gen-name { font-family: var(--font-serif); font-size: 1.02rem; color: var(--text); }
+.gen-meta { font-size: 0.72rem; color: var(--text-muted); }
+.gen-bar { display: flex; align-items: center; gap: 0.6rem; }
+.gen-bar-track {
+  flex: 1 1 auto;
+  height: 10px;
+  background: var(--highlight);
+  overflow: hidden;
+}
+.gen-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.gen-bar-count {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 5.4rem;
+}
+.gen-share { display: flex; align-items: center; gap: 0.6rem; }
+.gen-share-track { flex: 0 0 auto; width: 6.5rem; }
+.gen-share-fill {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  background: var(--anc-accent);
+}
+.gen-share-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Expandable body: the generation's ancestors as standardized person rows,
+   spouses grouped into a .gen-couple block (the second spouse indents with the
+   shared .person-row-paired elbow). */
+.gen-body {
+  padding: 0.1rem 0 0.7rem 2.1rem;
+}
+.gen-couple {
+  list-style: none;
+  margin: 0 0 0.3rem;
+  padding: 0;
+}
+.gen-couple.hidden { display: none; }
+.gen-people-empty {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.gen-notes {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  max-width: 46rem;
+  margin-top: 1.4rem;
+}
+.gen-notes p { margin-bottom: 0.7rem; }
+@media (max-width: 720px) {
+  .gen-head { display: none; }
+  .gen-summary { grid-template-columns: 1rem 1fr; gap: 0.5rem 0.35rem; }
+  /* Bars take the full row width under the label; their number labels ride at
+     the right end of each bar. The share track loses its fixed desktop width so
+     it stretches like the count bar does. */
+  .gen-summary .gen-bar, .gen-summary .gen-share { grid-column: 1 / -1; }
+  .gen-share-track { flex: 1 1 auto; width: auto; }
+  .gen-bar-count { min-width: 0; }
+  .gen-body { padding-left: 1.4rem; }
+}
+
+.name-card {
+  margin-bottom: 0.3rem;
+}
+.name-card.hidden { display: none; }
+.name-card[open] {
+  /* Grows taller within its own column; the other column is unaffected. */
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.name-card > summary.name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  font-size: 0.95rem;
+  padding: 0.3rem 0.5rem;
+  /* Keep the row's right-aligned info near the name; see .attributes-row > summary. */
+  padding-right: max(0.5rem, calc(100% - 46rem));
+}
+.name-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  /* Label column wide enough that the bars start at the same x on nearly every
+     row (bar-chart alignment) instead of drifting with the name's length. */
+  min-width: 11rem;
+}
+.name-card-middle-only .name-title {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.name-bars {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.name-bar {
+  display: inline-block;
+  height: 9px;
+}
+/* Narrow screens: bars give way instead of overflowing — they shrink (roughly
+   proportionally, via flex-shrink) when the row can't fit their full JS-set
+   widths. max-width is what makes it bite: without it the container sizes to
+   the segments' fixed widths (their min-content) and overflows its cell over
+   the neighboring label. Applies to Names, Attributes, and Regions rows alike. */
+@media (max-width: 720px) {
+  .name-bars { min-width: 0; max-width: 100%; }
+  .name-bar { flex-shrink: 1; min-width: 5px; }
+}
+.name-count {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.name-card > summary.name-row { position: relative; }
+.name-origins {
+  /* The badges form their own left-aligned column at a fixed offset (past the
+     widest real name + bars + count, so nothing collides), while the count keeps
+     hugging the end of its bar. Absolutely positioned so the column position is
+     independent of the bars' varying width; the full-width row supplies the
+     space. Below 720px they return to inline flow after the count. */
+  position: absolute;
+  left: 26rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.25rem;
+}
+@media (max-width: 720px) {
+  .name-origins { position: static; transform: none; }
+}
+
+@media (max-width: 540px) {
+  /* Name on the left; bars + count right-aligned beside it on line 1; the region
+     badges drop to a right-aligned second line. Needs a grid (flex-wrap can't
+     pin the pieces to their lines). */
+  .name-card > summary.name-row {
+    display: grid;
+    grid-template-columns: auto minmax(min-content, 1fr) auto auto;
+    column-gap: 0.45rem;
+    row-gap: 0.25rem;
+    align-items: center;
+  }
+  summary.name-row::before { grid-row: 1; grid-column: 1; }
+  .name-title   { grid-row: 1; grid-column: 2; min-width: 0; }
+  .name-bars    { grid-row: 1; grid-column: 3; justify-self: end; }
+  .name-count   { grid-row: 1; grid-column: 4; }
+  .name-origins { grid-row: 2; grid-column: 2 / -1; justify-self: end; justify-content: flex-end; }
+}
+
+.name-detail { padding: 0.2rem 0.8rem 0.7rem 1.5rem; }
+.name-bearers { list-style: none; margin: 0.2rem 0 0.4rem 0; }
+/* Bearers are standard .person-row entries; only the middle/nickname dimming is
+   names-specific — matches the grayed main-list entries so first-name bearers
+   stand out. */
+.name-bearer[data-use="middle"] a,
+.name-bearer[data-use="nick"] a { color: var(--text-muted); font-style: italic; }
+.bearer-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+.asgiven-note {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0.4rem 0 0.1rem;
+}
+.surname-jump {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--link);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.surname-jump:hover { text-decoration: underline; }
+.name-extlinks {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+}
+/* Muted so they don't compete with the name; a dotted underline keeps the
+   link affordance even without a strong color. */
+.name-extlinks a {
+  color: var(--extlink);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--border);
+  text-underline-offset: 2px;
+}
+.name-extlinks a:hover {
+  color: var(--link-hover);
+  text-decoration: underline solid;
+  text-decoration-color: var(--link-hover);
+}
+
+.names-subsection {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.4rem;
+}
+.names-subsection h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+}
+.names-subsection p {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+.asgiven-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.asgiven-chip {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.asgiven-chip:hover { border-color: var(--accent); color: var(--accent); }
+.asgiven-chip.hidden { display: none; }
+
+/* ── "Seen" people (seen.js) ──────────────────────────────────────────────── */
+/* Already-viewed people read in a muted gold so unseen names stand out. The
+   Explore pages' shared rows carry their own .person-row a.seen rule; the tree
+   colors its person links via a more specific rule, so this context override
+   (placed last in the file) wins by specificity + source order. Hover still
+   wins over the seen color. */
+.pedigree-tree a.seen { color: var(--link-seen); }
+.pedigree-tree a.seen:hover { color: var(--link-hover); }
+/* Middle/nickname bearers keep their muted-italic treatment even when seen. */
+.name-bearer[data-use="middle"] a.seen,
+.name-bearer[data-use="nick"] a.seen { color: var(--link-seen); }
+.name-card-flash > summary.name-row { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ── Calendar page (/calendar) ──────────────────────────────────────────────
+   A perpetual almanac: births + deaths grouped by day of the year. Colors lean
+   on the shared semantic vars so light/dark come for free; per-branch swatches
+   are colored inline from the page-scoped --branch-<b> vars (see calendar.html). */
+/* "On this day" hero */
+.cal-today {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1rem 1.2rem 1.1rem;
+  margin-bottom: 1.8rem;
+}
+.cal-today-head {
+  font-family: var(--font-serif);
+  font-weight: normal;
+  font-size: 1.3rem;
+  color: var(--text);
+  margin-bottom: 0.7rem;
+}
+.cal-today-date { color: var(--text-muted); }
+.cal-today-empty {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Month jump bar */
+.cal-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.8rem;
+}
+.cal-jump-link {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.7rem;
+}
+.cal-jump-link:hover { color: var(--accent); border-color: var(--accent); }
+.cal-jump-empty { opacity: 0.4; }
+
+/* Month sections: the heads share the Names page's small-caps section-header
+   style (.names-group-head); only the counts and empty-state are cal-specific. */
+.cal-month { margin-bottom: 1.8rem; scroll-margin-top: calc(var(--topbar-h) + 7rem); }
+.cal-month-count {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: normal;
+  color: var(--text-muted);
+}
+.cal-month-bare .cal-month-head { opacity: 0.5; }
+.cal-month-empty {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.cal-days { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.cal-day {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.8rem;
+  align-items: start;
+}
+.cal-day-num {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  text-align: right;
+  padding-top: 0.05rem;
+  border-right: 1px solid var(--border);
+  padding-right: 0.6rem;
+}
+
+/* Event rows are standard .person-row entries; only the born/died pill prefix
+   is calendar-specific. */
+.cal-events { list-style: none; display: flex; flex-direction: column; gap: 0.1rem; }
+.cal-kind {
+  flex: none;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.34rem;
+  border: 1px solid transparent;
+}
+.cal-kind-born { color: var(--tier-strong); background: var(--tier-strong-bg); }
+.cal-kind-died { color: var(--text-muted); background: var(--border); }
+
+/* Filtered-away (branch or event-type filter) and emptied containers collapse out. */
+.cal-event.branch-hidden,
+.cal-event.type-hidden,
+.cal-event.name-hidden,
+.cal-event.region-hidden,
+.cal-event.tags-hidden,
+.cal-event.gen-hidden,
+.cal-event.sex-hidden,
+.cal-event.line-hidden,
+.cal-day.cal-hidden,
+.cal-month.cal-hidden { display: none; }
+
+/* Event-type filter (single-select dropdown, styled like the toolbar filters —
+   deliberately not the multi-select macro: All / Births / Deaths is radio
+   semantics). Shared by the Days and Timeline toolbars. */
+.cal-typefilter { position: relative; display: inline-flex; }
+.cal-typefilter-btn {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cal-typefilter-btn:hover { color: var(--text); border-color: var(--accent); }
+.cal-typefilter-btn.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.cal-typefilter-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 210;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.35rem;
+  min-width: 10rem;
+}
+.cal-typefilter-panel.hidden { display: none; }
+.cal-type-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.4rem 0.55rem;
+}
+.cal-type-opt:hover { background: var(--highlight); }
+.cal-type-opt.active { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 540px) {
+  .cal-day { grid-template-columns: 2rem 1fr; gap: 0.55rem; }
+}
+
+/* ── Timeline page (/timeline) ─────────────────────────────────────────────── */
+.tl-undated {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 1.4rem;
+}
+
+/* View toggle (Events ↔ By person) in the shared explore toolbar */
+.tl-viewtoggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.tl-view-btn {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: none;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+.tl-view-btn + .tl-view-btn { border-left: 1px solid var(--border); }
+.tl-view-btn:hover { color: var(--text); }
+.tl-view-btn.active { color: var(--accent); background: var(--highlight); font-weight: 600; }
+/* The expand/collapse-all control is the shared .ec-control (see tree-topbar rules). */
+/* The event-type filter is hidden in the By-person view (births/deaths merged). */
+.tl-control-off { display: none; }
+
+/* ── World-history context (history.toml) ─────────────────────────────────────
+   Timeline: a column beside each decade's people, toggled from the toolbar.
+   Person: the "In their lifetime" list. Lane colors mark what kind of event. */
+:root {
+  --lane-politics:  #a8573a;
+  --lane-migration: #3a7f6a;
+  --lane-records:   #6a5fa8;
+  --lane-life:      #8a8378;
+}
+[data-theme="dark"] {
+  --lane-politics:  #d98b6c;
+  --lane-migration: #74b9a3;
+  --lane-records:   #a49ad8;
+  --lane-life:      #aaa398;
+}
+.tl-lane-politics  { --lane: var(--lane-politics); }
+.tl-lane-migration { --lane: var(--lane-migration); }
+.tl-lane-records   { --lane: var(--lane-records); }
+.tl-lane-life      { --lane: var(--lane-life); }
+
+.tl-hist-toggle {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  height: var(--ctl-h);
+  display: inline-flex; align-items: center;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0 0.8rem;
+  cursor: pointer;
+}
+.tl-hist-toggle:hover { color: var(--text); }
+.tl-hist-toggle.active { color: var(--accent); background: var(--highlight); font-weight: 600; }
+
+.timeline-page { container-type: inline-size; }
+.tl-decade-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem 1.6rem; }
+.tl-hist-on .tl-decade-body:has(.tl-hist:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+}
+.tl-hist { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.15rem; }
+.tl-hist[hidden], .tl-hist-ev[hidden] { display: none; }
+.tl-hist-ev {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  border-left: 2px solid var(--lane);
+  padding-left: 0.55rem;
+}
+.tl-hist-yr { font-variant-numeric: tabular-nums; margin-right: 0.25rem; }
+.tl-hist-title { color: var(--text); }
+.tl-hist-note { display: block; }
+/* History titles link out to their source; quiet until hovered. */
+.tl-hist-link { color: inherit; text-decoration: none; }
+.tl-hist-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.tl-hist-carry { margin-left: 0.35rem; font-style: italic; }
+/* A gap line: history from decades with no family on screen, between them. */
+.tl-gap {
+  display: flex; flex-direction: column; gap: 0.3rem;
+  margin: -0.3rem 0 1.1rem;
+  padding: 0.45rem 0 0.45rem 0.9rem;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+.tl-gap[hidden] { display: none; }
+.tl-hist-legend {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin: -0.9rem 0 1.2rem;
+}
+.tl-hist-legend span { margin-left: 0.7rem; white-space: nowrap; }
+.tl-hist-legend span::before,
+.lifetime-lane {
+  content: "";
+  display: inline-block;
+  width: 0.55rem; height: 0.55rem;
+  border-radius: 2px;
+  background: var(--lane);
+  margin-right: 0.3rem;
+  vertical-align: 0;
+}
+.tl-hist-legend[hidden] { display: none; }
+/* Narrow page (a phone, or the person panel open beside it): the column folds
+   under the decade's people as a quieter list. */
+@container (max-width: 640px) {
+  .tl-hist-on .tl-decade-body:has(.tl-hist:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .tl-hist { padding: 0.2rem 0 0 0.4rem; }
+  .tl-hist-note { display: none; }
+}
+
+/* "In their lifetime" on a person */
+.lifetime-bar {
+  position: relative;
+  height: 0.45rem;
+  background: var(--border);
+  border-radius: 3px;
+  margin: 0.4rem 0 0.25rem;
+}
+.lifetime-tick {
+  position: absolute; top: -0.2rem;
+  width: 2px; height: 0.85rem;
+  background: var(--lane);
+}
+.lifetime-ends {
+  display: flex; justify-content: space-between;
+  font: 0.72rem var(--font-sans); color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+.lifetime-list { list-style: none; margin: 0; padding: 0; font-family: var(--font-sans); font-size: 0.86rem; }
+.lifetime-list li { display: flex; gap: 0.6rem; padding: 0.22rem 0; align-items: baseline; }
+.lifetime-age { flex: none; width: 5.4rem; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+.lifetime-what { min-width: 0; }
+.lifetime-yr { color: var(--text-muted); font-size: 0.8rem; margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
+.lifetime-where {
+  font-size: 0.72rem; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 3px;
+  padding: 0 0.3rem; margin-left: 0.4rem; white-space: nowrap;
+}
+.lifetime-note { display: block; color: var(--text-muted); font-size: 0.8rem; }
+
+/* ── Lifespans page (/lifespans) ───────────────────────────────────────────── */
+/* Men/women segment colors, light + dark. */
+.lifespans-page { --life-m: hsl(212 68% 50%); --life-f: hsl(340 62% 56%); }
+[data-theme="dark"] .lifespans-page { --life-m: hsl(212 62% 63%); --life-f: hsl(340 58% 67%); }
+
+/* Segmented toggle (Distribution / By era / By sex) — same look as .tl-viewtoggle. */
+.life-viewtoggle { display: inline-flex; border: 1px solid var(--border); overflow: hidden; }
+.life-view-btn {
+  font-family: var(--font-sans); font-size: 0.85rem; color: var(--text-muted);
+  background: var(--surface); border: none; padding: 0.4rem 0.8rem; cursor: pointer;
+}
+.life-view-btn + .life-view-btn { border-left: 1px solid var(--border); }
+.life-view-btn:hover { color: var(--text); }
+.life-view-btn.active { color: var(--accent); background: var(--highlight); font-weight: 600; }
+/* The standalone sex filter is meaningless while the By-sex view splits by sex. */
+.life-control-off { opacity: 0.4; pointer-events: none; }
+
+/* The distribution / era table — same card + row idiom as .gen-table. */
+.life-table {
+  font-family: var(--font-sans);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.4rem 1.1rem;
+}
+.life-view[hidden] { display: none; }
+.life-row { padding: 0; }
+.life-row + .life-row { border-top: 1px solid var(--border); }
+.life-row.hidden { display: none; }
+.life-row > summary { display: block; padding: 0.55rem 0; cursor: pointer; list-style: none; }
+.life-row > summary::-webkit-details-marker { display: none; }
+.life-row > summary::before { content: none; }
+.life-row > summary:hover { background: transparent; }
+.life-summary-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(4.5rem, 7rem) minmax(10rem, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+}
+.life-caret { color: var(--text-muted); font-size: 0.85em; transition: transform 0.12s ease; }
+.life-row[open] > summary .life-caret { transform: rotate(90deg); }
+.life-label { font-family: var(--font-serif); font-size: 1rem; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.life-bar-wrap { display: flex; align-items: center; min-width: 0; }
+.life-bar { flex: 1 1 auto; display: flex; align-items: center; }
+.life-bar-track { flex: 1 1 auto; height: 10px; background: var(--highlight); overflow: hidden; }
+.life-bar-fill { display: block; height: 100%; background: var(--accent); }
+.life-bar-sex { flex: 1 1 auto; height: 10px; background: var(--highlight); overflow: hidden; font-size: 0; }
+.life-seg { display: inline-block; height: 10px; width: 0; vertical-align: top; }
+.life-seg[data-sex="M"] { background: var(--life-m); }
+.life-seg[data-sex="F"] { background: var(--life-f); }
+/* Show only the bar that matches the active view; era view has neither class. */
+.life-mode-dist .life-bar-sex { display: none; }
+.life-mode-sex .life-bar { display: none; }
+
+.life-count { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; min-width: 2.5rem; }
+.life-era-stat { min-width: 11rem; }
+
+.life-people { list-style: none; margin: 0; padding: 0.1rem 0 0.6rem 2.1rem; }
+.life-person.hidden { display: none; }
+
+.life-unknown-row { border-top-style: dashed; }
+.life-unknown-row .life-label { color: var(--text-muted); }
+.life-unknown-note { font-size: 0.78rem; color: var(--text-muted); font-style: italic; }
+
+.life-legend { display: flex; gap: 1.2rem; font-family: var(--font-sans); font-size: 0.8rem; color: var(--text-muted); margin: 0.8rem 0 0; }
+.life-legend[hidden] { display: none; }
+.life-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.life-swatch { width: 12px; height: 12px; display: inline-block; }
+.life-swatch[data-sex="M"] { background: var(--life-m); }
+.life-swatch[data-sex="F"] { background: var(--life-f); }
+
+.life-notes { margin-top: 1.4rem; }
+
+@media (max-width: 720px) {
+  /* Caret, label, bar, and count stay on one line: the bar squeezes (minmax 0)
+     instead of dropping onto its own row. */
+  .life-summary-row { grid-template-columns: 1rem auto minmax(0, 1fr) auto; gap: 0.5rem 0.6rem; }
+  .life-era-stat { min-width: 0; }
+  .life-people { padding-left: 1.4rem; }
+}
+
+/* Century quick-filter pills */
+.tl-centfilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.8rem;
+}
+.tl-cent-pill {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+.tl-cent-pill:hover { color: var(--accent); border-color: var(--accent); }
+.tl-cent-pill.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+/* Century sections (collapsible): heads share the Names page's small-caps
+   section-header style (.names-group-head); only the count is tl-specific. */
+.tl-century { margin-bottom: 1.6rem; scroll-margin-top: calc(var(--topbar-h) + 6rem); }
+.tl-century-count { font-family: var(--font-sans); font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+
+/* Decade groups within a century */
+.tl-decade-grp { margin-bottom: 1.1rem; }
+.tl-decade {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  margin: 0 0 0.5rem;
+  padding-left: 0.1rem;
+}
+
+/* Entry rows are standard .person-row entries; the fixed date column and the
+   born/died pill are the timeline-specific prefix pieces, the date fixed-width
+   so dates line up for scanning. */
+.tl-events { list-style: none; display: flex; flex-direction: column; gap: 0.1rem; }
+.tl-kind {
+  flex: none;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.34rem;
+  border: 1px solid transparent;
+}
+.tl-kind-born { color: var(--tier-strong); background: var(--tier-strong-bg); }
+.tl-kind-died { color: var(--text-muted); background: var(--border); }
+.tl-date {
+  flex: none;
+  min-width: 6.5rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Year leads (the scanning anchor); the month/day trails, dimmer and smaller. */
+.tl-yr { color: var(--text); }
+.tl-md { color: var(--text-muted); opacity: 0.7; font-size: 0.92em; }
+
+/* Filtered-away rows and emptied decades/centuries fold out. */
+.tl-event.tl-hidden,
+.tl-decade-grp.tl-hidden,
+.tl-century.tl-hidden { display: none; }
+
+@media (max-width: 540px) {
+  /* Drop the fixed date column so date · Born/Died · name run continuously. */
+  .tl-date { min-width: 0; }
+}
+
+/* ── Topics (context / surname / region / hypothesis notes) ──────────────────── */
+
+/* Match the content width of the Names page. */
+main.content:has(.topics-page) { max-width: 940px; }
+
+.topics-intro {
+  color: var(--text-muted);
+  max-width: 60ch;
+  margin: 0 0 1.25rem;
+  line-height: 1.5;
+}
+.topics-summary {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  min-height: 1.2em;
+  margin-bottom: 0.5rem;
+}
+.topics-group-count {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: normal;
+  margin-left: 0.3rem;
+}
+
+/* Topic cards: built on .source-doc-card, made a full clickable block with a
+   left accent stripe colored by type. Reused on /topics and the person-page
+   "Related topics" section. */
+.topic-grid { margin-top: 0.75rem; }
+a.topic-card {
+  display: flow-root;               /* contains the floated cover thumb */
+  text-decoration: none;
+  border-left: 3px solid var(--border);
+  transition: border-color 0.12s, background 0.12s;
+}
+a.topic-card:hover { background: var(--bg); border-left-color: var(--accent); }
+/* Card view: the cover floats top-right; the title/preview wrap around it. It
+   sits after the eyebrow in source order, so its top starts at the title line
+   (below the category/branch row), not at the very top of the card. */
+.topic-card .research-thumb {
+  float: right; width: 64px; height: 64px;
+  object-fit: cover; margin: 0 0 0.4rem 0.7rem;
+}
+.topic-card-body { display: block; min-width: 0; }
+.topic-card .source-doc-title { display: block; color: var(--text); }
+.topic-card .research-preview { margin-top: 0.35rem; }
+/* Card view: meta drops below the thumb, with the vertical rhythm the old flex
+   column gave (list view zeroes both). */
+.topic-card .topic-card-meta { clear: right; margin-top: 0.35rem; }
+.topic-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* Left-accent by category (context) or section (hypothesis), reusing the palette. */
+.topic-card--context    { border-left-color: var(--accent); }
+.topic-card--surname    { border-left-color: var(--rs-active); }
+.topic-card--place      { border-left-color: var(--rs-open); }
+.topic-card--community   { border-left-color: var(--accent); }
+.topic-card--migration   { border-left-color: var(--rs-stalled); }
+.topic-card--event       { border-left-color: var(--rs-brick-wall); }
+.topic-card--customs     { border-left-color: var(--text-muted); }
+.topic-card--reference   { border-left-color: var(--rs-exhausted); }
+.topic-card--other       { border-left-color: var(--border); }
+.topic-card--hypothesis { border-left-color: var(--rs-exhausted); }
+
+/* Group-by dropdown on the research pages — compact, matches the filter buttons. */
+.research-groupby-select {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.45rem;
+  max-width: 9.5rem;
+}
+
+/* The identifying tags (category chip + branch) ride in one eyebrow row above the
+   title — a shrink-wrapped block in card view, an inline lead in the list row. */
+.topic-card-eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem;
+  margin-bottom: 0.35rem;   /* card view: gap to the title (list view zeroes it) */
+}
+.research-pane.view-list .topic-card-eyebrow { margin-bottom: 0; align-self: baseline; }
+
+/* Branch squares before the title — list view's compact stand-in for the
+   full-name branch pills (which stay on cards). Colors come from the page's
+   generated --branch-* custom props, same as the color key. */
+.topic-branch-swatches { display: none; }
+.research-pane.view-list .topic-branch-swatches {
+  display: inline-flex; gap: 0.2rem; align-items: center;
+}
+.research-pane.view-list .branch-tag { display: none; }
+
+/* No-cover notes get a placeholder thumb in LIST view only, so every row's title
+   starts at the same left edge. The mark is the page's own "context" glyph, muted
+   — reads as "no image" without competing with real covers. Hidden in card view
+   (cards without a cover simply show no thumb, as before). */
+.research-thumb--placeholder { display: none; }
+.research-pane.view-list .topic-card .research-thumb--placeholder {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-muted); background: var(--bg);
+  border: 1px solid var(--border);
+}
+.research-thumb--placeholder .thumb-ph-icon { width: 17px; height: 17px; }
+
+/* Hide marks the active grouping already states: category chips under
+   "By category", branch marks under "By branch", status pills under "By status".
+   (Region stays visible under "By region" — a chained note spans several.) */
+.research-pane[data-group="category"] .topic-type-chip { display: none; }
+.research-pane[data-group="branch"] .topic-branch-swatches,
+.research-pane[data-group="branch"] .branch-tag { display: none; }
+.research-pane[data-group="status"] .topic-status { display: none; }
+
+/* Period ("1638–1665") beside the category chip on topic cards. */
+.topic-period {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+/* "8 people" — how many profiles the note stands behind. */
+.topic-people-count {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ── Context list view (?view=list): one row per note — title · meta · preview.
+   Same DOM as the cards; the pane class reflows it. ── */
+.research-pane.view-list .research-grid { display: flex; flex-direction: column; gap: 0; }
+.research-pane.view-list .topic-card {
+  max-width: none;
+  border: 0;
+  border-left: 3px solid var(--border);   /* category accent classes recolor this */
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 0.45rem 0.7rem;
+}
+/* List view flattens the card into one baseline row; the thumb un-floats and is
+   reordered to the far left (it lives after the eyebrow in source for card view). */
+.research-pane.view-list .topic-card .research-thumb {
+  float: none; order: -1; align-self: center; width: 32px; height: 32px; margin: 0;
+}
+.research-pane.view-list .topic-card-body {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline;
+  column-gap: 0.65rem; row-gap: 0.1rem;
+}
+.research-pane.view-list .topic-card-meta { margin-top: 0; clear: none; }
+.research-pane.view-list .research-preview {
+  order: 3;                     /* metadata first, preview last */
+  flex: 1 1 14rem; min-width: 0; margin-top: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Narrow screens: the one-line row can't hold title + meta + preview — let the
+   preview drop to its own full-width line, wrapped and clamped to two lines. */
+@media (max-width: 640px) {
+  .research-pane.view-list .topic-card { padding: 0.45rem 0.5rem; }
+  .research-pane.view-list .topic-card .research-thumb { width: 26px; height: 26px; }
+  .research-pane.view-list .research-preview {
+    flex-basis: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* ── Context note page: cover banner + body figures (both owned by source notes,
+   linking back to them). ── */
+.topic-cover { display: block; margin: 0.9rem 0 0.4rem; }
+.topic-cover img {
+  display: block; width: 100%; max-height: 300px;
+  object-fit: cover; border: 1px solid var(--border);
+}
+.person-body .note-figure { margin: 1.2rem 0; }
+.person-body .note-figure img {
+  display: block; max-width: 100%; max-height: 480px;
+ border: 1px solid var(--border);
+}
+.person-body .note-figure figcaption {
+  font-family: var(--font-sans); font-size: 0.78rem;
+  color: var(--text-muted); margin-top: 0.4rem;
+}
+
+/* Positioning context for the top-right .person-page-actions expand/collapse cluster. */
+.topic-page { position: relative; }
+
+/* Small uppercase type chip. */
+.topic-type-chip {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+/* Hypothesis status pill (open / supported / rejected / superseded). */
+.topic-status {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.topic-status--open       { color: var(--rs-active); }
+.topic-status--supported  { color: var(--rs-open); }
+.topic-status--rejected   { color: var(--rs-brick-wall); }
+.topic-status--superseded { color: var(--text-muted); }
+
+/* Hypothesis detail page runs wide so the evidence-for / against / conclusion
+   cards can sit three-across with room to breathe; the prose body below stays at
+   a comfortable reading measure. */
+main.content:has(.topic-page--hypothesis) { max-width: 1120px; }
+.topic-page--hypothesis { max-width: none; }
+.topic-page--hypothesis .person-body,
+.topic-page--hypothesis .topics-intro { max-width: 62ch; }
+
+/* Hypothesis detail page: evidence-for / against / decisive boxes. Evidence for
+   (top left) and against (top right) split the row; the decisive record spans the
+   full width below them. When only one evidence box is present it takes the whole
+   row too; on narrow screens everything stacks. */
+.hypothesis-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0 1.25rem;
+}
+.hyp-box--decisive { grid-column: 1 / -1; }
+.hypothesis-summary:not(:has(.hyp-box--against)) .hyp-box--for,
+.hypothesis-summary:not(:has(.hyp-box--for)) .hyp-box--against { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .hypothesis-summary { grid-template-columns: 1fr; }
+}
+.hyp-box {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  background: var(--surface);
+  padding: 0.6rem 0.8rem;
+}
+.hyp-box h3 {
+  font: italic 400 0.98rem/1.35 var(--font-serif); color: var(--text);
+  margin: 0 0 0.4rem;
+}
+.hyp-box ul { margin: 0; padding-left: 1.1rem; }
+.hyp-box li { margin-bottom: 0.25rem; }
+.hyp-box p { margin: 0; }
+.hyp-box--for      { border-left-color: var(--rs-open); }
+.hyp-box--against  { border-left-color: var(--rs-brick-wall); }
+.hyp-box--decisive { border-left-color: var(--accent); }
+
+.topics-empty { color: var(--text-muted); font-style: italic; }
+
+/* ── Children section: per-mother grouping on a father's page ─────────────── */
+/* The computed Children section renders outside .person-body, so it needs the same
+   list indentation (otherwise the numbered markers hang off the left edge). */
+.body-section--children ol,
+.body-section--children ul { margin: 0 0 0.8rem 1.3rem; }
+.body-section--children li { margin-bottom: 0.2rem; }
+.body-section--children p { margin-bottom: 0.6rem; }
+.children-mother-head {
+  margin: 1.1rem 0 0.3rem;
+  font-weight: 600;
+}
+.children-mother-head:first-child { margin-top: 0.4rem; }
+.children-mother-head + ol,
+.children-mother-head + ul { margin-top: 0.2rem; }
+.children-source-link {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.9em;
+}
+.children-source-link a { color: var(--text-muted); }
+.children-source-link a:hover { color: var(--accent); }
+.children-stub-list { margin: 0.3rem 0; }
+/* A child's fate (vault.py _child_fate_labels_md): a quiet outlined chip in small caps,
+   so it reads as a field, not a word in the notes that follow it. */
+.child-fate {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  font-variant-caps: all-small-caps;
+  line-height: 1.4;
+  padding: 0 0.45em;
+  margin-right: 0.15em;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
+  border-radius: 3px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+
+/* ── Focal-person filter (the crosshair lens, static/focal-filter.js) ────── */
+
+/* Crosshair toggle in the person page/panel action clusters; styled to match
+   .mr-btn / .ec-btn so the trio reads as one control cluster. */
+.focal-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 0.13rem 0.34rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.focal-btn:hover { color: var(--accent); border-color: var(--accent); }
+.focal-btn.active { color: var(--accent); border-color: var(--accent); }
+.focal-btn svg { width: 0.72rem; height: 0.72rem; display: block; }
+
+/* Lens filtering: descendant-tree nodes outside the ancestor set. */
+.focal-hidden { display: none; }
+
+/* Home tree re-rooted at the focal person: the branch sections give way to the
+   subtree moved into .focal-tree-host. focal-pending holds the forest invisible
+   on a cold ?focal= arrival until the ancestor set resolves, so the full forest
+   never flashes before the re-root. */
+.pedigree-forest.focal-active > .pedigree-side { display: none; }
+html.focal-pending .pedigree-forest { visibility: hidden; }
+.focal-tree-heading {
+  /* Title left, stats centered in the row: the outer 1fr columns are equal, so
+     the auto middle column (the stats) sits centered — echoing the branch
+     headers, whose stats land near center between the name and the mark-read
+     button. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.focal-tree-heading .branch-stats { margin-left: 0; }
+/* On narrower screens the centered middle column wastes space and crowds a long
+   "Pedigree of <name>" title toward the stats (forcing it to wrap); fall back to
+   title-left / stats-right (edge to edge) so there's maximum room before either
+   wraps — the branch headers' layout. */
+@media (max-width: 900px) {
+  .focal-tree-heading { display: flex; }
+  .focal-tree-heading .branch-stats { margin-left: auto; }
+}
+.focal-tree-note { margin: 0.5rem 0; }
+/* /generations under the lens, when the focal person carries no generations_back:
+   the slot math can't be re-based, so the coverage cells blank out (chips remain). */
+.gen-row.gen-bar-na .gen-bar { visibility: hidden; }
+
+/* The footer: one muted line under every page. */
+.site-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 0; margin: 3rem auto 0;
+  padding: 1.1rem 1rem 1.6rem; border-top: 1px solid var(--border, rgba(0,0,0,.1)); color: var(--text-muted);
+  font-size: .8rem; text-align: center; }
+.site-foot > * + *::before { content: "·"; margin: 0 .55rem; color: var(--text-muted); }
+.site-foot a { color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.site-foot a:hover { color: var(--text); }
+
+/* Help: a plain reading page. */
+.help-page { max-width: 44rem; }
+.help-page h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; }
+.help-page p, .help-page li { line-height: 1.65; }
+.help-page ul { padding-left: 1.2rem; }
+.help-page li + li { margin-top: .4rem; }
+.help-page ul.help-key { list-style: none; padding-left: 0; }
+
+/* Take a copy (templates/download.html): each file as a card, the GEDCOM first. */
+.download-lede { color: var(--text-muted); margin-top: .25rem; }
+.download-card {
+  display: flex; gap: 1.25rem; align-items: center; justify-content: space-between;
+  margin: 1rem 0; padding: 1rem 1.25rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.download-page .download-card h2 { margin: 0 0 .25rem; font-size: 1.1rem; }
+.download-card p { margin: 0; font-size: .95rem; }
+.download-main { border: 1.5px solid var(--accent); }
+.download-btn {
+  flex: none; padding: .6rem 1rem; border-radius: 8px; white-space: nowrap;
+  background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none;
+}
+.download-btn:hover { background: var(--link-hover); color: var(--bg); }
+.download-card[hidden] { display: none; }
+.download-btn-quiet { display: inline-flex; flex-direction: column; align-items: center;
+  background: transparent; color: var(--accent); border: 1.5px solid currentColor; }
+.download-btn-quiet:hover { background: transparent; color: var(--link-hover); }
+.download-size { font-weight: 400; font-size: .75rem; opacity: .8; }
+.download-tag { margin-left: .4rem; padding: .1rem .4rem; border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text-muted); font: 600 .65rem/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase;
+  vertical-align: middle; }
+.download-pair { flex: none; display: flex; flex-direction: column; gap: .35rem; text-align: right; }
+@media (max-width: 600px) {
+  .download-card { flex-direction: column; align-items: stretch; }
+  .download-btn { align-self: flex-start; }
+  .download-pair { flex-direction: row; gap: 1rem; text-align: left; }
+}
+
+/* Thanks to relatives who sent this person's photos and stories (source notes' contributor:). */
+.contributors { margin: .6rem 0 1.2rem; color: var(--text-muted, inherit); font-size: .92rem; font-style: italic; }
+
+/* A first visit's welcome (static/welcome.js). */
+.home-welcome { position: relative; max-width: 52rem; margin: 1.8rem 0 .4rem; padding: 1.5rem 1.6rem 1.4rem;
+  border: 1px solid var(--border); background: var(--surface); }
+.home-welcome .wl-close { position: absolute; top: 1.1rem; right: 1.2rem; background: none; border: 0; padding: 0;
+  color: var(--text-muted); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline;
+  text-decoration-color: var(--border); text-underline-offset: 3px; }
+.home-welcome h2 { margin: 0 4rem 0 0; font: 400 1.75rem/1.15 var(--font-serif); }
+.home-welcome .wl-lede { margin: .55rem 0 0; max-width: 46rem; font: 400 1.02rem/1.55 var(--font-serif); }
+.home-welcome .wl-priv { display: block; margin-top: .3rem; font: 400 .88rem/1.5 var(--font-sans); color: var(--text-muted); }
+.home-welcome .wl-priv[hidden] { display: none; }
+.home-welcome .wl-label { display: flex; align-items: center; gap: .8rem; margin: 1.4rem 0 .7rem;
+  font: italic 400 .95rem/1.2 var(--font-serif); color: var(--text-muted); }
+.home-welcome .wl-label::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.home-welcome .wl-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 1rem 1.4rem;
+  margin: 0; padding: 0; list-style: none; }
+.home-welcome .wl-people[hidden] { display: none; }
+.home-welcome .wl-people a { display: flex; gap: .8rem; align-items: flex-start; color: inherit; text-decoration: none; }
+.home-welcome .wl-people .tree-avatar { width: 3.6rem; height: 3.6rem; flex: none; margin: 0; align-self: flex-start; }
+.home-welcome .wl-people .tree-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.home-welcome .wl-name { display: block; font: 400 1.08rem/1.25 var(--font-serif); color: var(--text); }
+.home-welcome .wl-people a:hover .wl-name { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.home-welcome .wl-dates { display: block; margin-top: .1rem; font: italic 400 .85rem/1.3 var(--font-serif); color: var(--text-muted); }
+.home-welcome .wl-blurb { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  margin-top: .3rem; font-size: .85rem; line-height: 1.4; color: var(--text-muted); }
+.home-welcome .wl-tips { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin: 0; padding: 0; list-style: none;
+  font-size: .88rem; color: var(--text-muted); }
+.home-welcome .wl-tips li { display: flex; align-items: center; gap: .45rem; }
+.home-welcome .wl-tips a { color: inherit; }
+.home-welcome .wl-k { display: inline-flex; align-items: center; margin: 0; color: var(--text); }
+.home-welcome .wl-arrow { font-size: .7rem; }
+@media (max-width: 600px) {
+  .home-welcome { padding: 1.2rem 1.1rem 1.1rem; }
+  .home-welcome h2 { font-size: 1.45rem; }
+}
