@@ -140,6 +140,13 @@ VAULT_DIR = _resolve_path(_vault_path)
 #                   in it is relative to the extension folder);
 #   static/         files served at /ext/<name>/, <name> being the folder's name;
 #   templates/      partials for the slots the pages offer (README.md, Extensions).
+# The research ring is one built in, after the vault's own: each person's
+# research_status (guidance/research.md) on tree rows, in the marker key and in the
+# person header. [site].research_ring = false leaves it out.
+RESEARCH_RING_DIR = Path(__file__).resolve().parent / "research-ring"
+RESEARCH_RING = _raw.get("site", {}).get("research_ring", True) is not False
+
+
 def _load_extensions() -> list[tuple[str, Path]]:
     found = []
     for value in _raw.get("site", {}).get("extensions", []) or []:
@@ -147,6 +154,8 @@ def _load_extensions() -> list[tuple[str, Path]]:
         if not folder.is_dir():
             raise FileNotFoundError(f"{_CONFIG_PATH}: [site].extensions names {value}, which isn't a folder")
         found.append((folder.name, folder))
+    if RESEARCH_RING:
+        found.append((RESEARCH_RING_DIR.name, RESEARCH_RING_DIR))
     return found
 
 
@@ -193,6 +202,8 @@ MANIFEST_SHORT_NAME = _site.get("manifest_short_name", "Genealogy")
 # Frontmatter fields a person's pages carry for the extensions to show (Person.fields):
 # a field of your own, say, marked on each tree row by a tree_row_end partial.
 PERSON_FIELDS = [str(f) for f in _site.get("person_fields", []) or []]
+if RESEARCH_RING and "research_status" not in PERSON_FIELDS:
+    PERSON_FIELDS.append("research_status")
 # The site's color: the icon's square (icons.py) and the browser and phone chrome.
 # Unset, both follow the theme: its accent, and its paper for the splash screen.
 SITE_COLOR = _site.get("theme_color") or None

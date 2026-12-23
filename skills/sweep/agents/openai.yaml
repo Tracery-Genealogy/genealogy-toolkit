@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sweep"
+  short_description: "Work one cross-person backlog item"
+  default_prompt: "Use $sweep to complete the next backlog or maintenance item."

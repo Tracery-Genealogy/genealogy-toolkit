@@ -35,7 +35,7 @@ What it imports (deliberately minimal — names, dates, places, links):
 
 What it leaves for curation (by design): `branch` (blank — the home page groups
 blank branches under "Ancestors" until you assign them), `description`,
-the person-status fields (`research_confidence: uncertain`,
+the person-status fields (`research_confidence: uncertain`, `research_status: unworked`,
 `edge_mother`/`edge_father`), biographies,
 and the nested People/<branch>/<surname>/ layout.
 Run the guards after importing: validate_branch_side listing every unassigned
@@ -450,6 +450,7 @@ def render_person(p: Person, people: dict[str, Person], today: str) -> str:
     fm.append(f"edge_mother: {_pstat(p.mother)}")
     fm.append(f"edge_father: {_pstat(p.father)}")
     fm.append("research_confidence: uncertain")
+    fm.append("research_status: unworked")
     fm.append("---")
 
     src = "GEDCOM import"
@@ -468,7 +469,7 @@ def render_person(p: Person, people: dict[str, Person], today: str) -> str:
     rows.append(("Born", _event(p.born, p.birthplace)))
     rows += [(k, x[k]) for k in ("Baptized", "Immigrated", "Naturalized") if k in x]
     rows.append(("Died", _event(p.died, p.deathplace)))
-    rows += [(k, x[k]) for k in ("Burial",) if k in x]
+    rows.append(("Burial", x.get("Burial", dash)))  # Tier 1: always present (validate_vitals.py)
     rows.append(("Father", _link(p.father, people) if p.father else dash))
     rows.append(("Mother", _link(p.mother, people) if p.mother else dash))
     # Two or more marriages are numbered in marriage order (validate_vitals.py).
@@ -477,9 +478,11 @@ def render_person(p: Person, people: dict[str, Person], today: str) -> str:
         detail = ", ".join(x for x in (f"m. {_mid(readable(mdate))}" if mdate else "", mplace) if x)
         label = f"Spouse ({i})" if len(spouses) > 1 else "Spouse"
         rows.append((label, _link(sp, people) + (f" ({detail})" if detail else "")))
+    if not spouses:
+        rows.append(("Spouse", dash))
     rows += [(k, x[k]) for k in ("Occupation", "Faith") if k in x]
     table = ["| Field | Value | Source |", "|---|---|---|"]
-    table += [f"| {f} | {_cell(v)} | {src} |" for f, v in rows]
+    table += [f"| {f} | {_cell(v)} | {dash if v == dash else src} |" for f, v in rows]
     not_birth = []
     for rel, slugs in p.not_birth:
         names = " and ".join(_link(s, people) for s in slugs)

@@ -16,6 +16,7 @@ father: ""
 edge_mother: stalled
 edge_father: stalled
 research_confidence: probable
+research_status: exhausted
 ---
 
 # George Webb

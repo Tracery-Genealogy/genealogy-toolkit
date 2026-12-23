@@ -15,6 +15,7 @@ father: "[[Per_Hansson]]"
 edge_mother: confirmed
 edge_father: confirmed
 research_confidence: confirmed
+research_status: enriched
 ---
 
 # Anders Lind

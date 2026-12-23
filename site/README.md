@@ -112,6 +112,8 @@ An extension adds to the site without forking it: a folder named in the site con
 | `person_status` | the status markers in a person's header and side panel (`person`) |
 | `tree_legend` | the tree's marker key: a `tree-legend-label` and a `tree-legend-row` |
 
+The toolkit ships one extension, on unless `[site].research_ring = false`: `research-ring/`, which marks each person's `research_status` (`../guidance/research.md`) on tree rows, in the marker key and in the person header, from the `tree_row_end`, `tree_legend` and `person_status` slots.
+
 Two hooks for an extension's scripts: `window.siteSettings.markResearcher()` turns the research markers on by default for this visitor, and setting `window.siteWelcomeManaged = true` before the page loads leaves the welcome box to the extension (`static/welcome.js` shows it otherwise).
 
 ## Architecture notes

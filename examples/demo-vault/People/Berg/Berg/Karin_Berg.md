@@ -15,6 +15,7 @@ father: ""
 edge_mother: brick_wall
 edge_father: brick_wall
 research_confidence: probable
+research_status: exhausted
 ---
 
 # Karin Berg

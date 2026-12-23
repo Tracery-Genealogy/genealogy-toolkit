@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review"
+  short_description: "Spot-check recent research"
+  default_prompt: "Use $review to check the last week's research."

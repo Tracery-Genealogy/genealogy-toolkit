@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rewind"
+  short_description: "Roll a branch back to a chosen stage"
+  default_prompt: "Use $rewind to dry-run a branch rollback to a named research stage."

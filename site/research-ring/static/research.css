@@ -1,0 +1,42 @@
+/* The research_status ring (guidance/research.md): how far each person has been
+   worked, on tree rows, in the marker key and in the person header.
+   A warm-to-cool ramp: gray→brown→orange→gold→green→blue, with red as alarm.
+   Filled for the two terminal alarm/done states so they pop; hollow otherwise. */
+.hr-ring {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px; height: 10px;
+  border: 2px solid var(--st-gray);
+  background: transparent;
+  vertical-align: middle;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+.hr-ring-unworked   { border-color: var(--st-gray);   opacity: 0.5; }
+.hr-ring-extended   { border-color: var(--st-brown); }
+.hr-ring-enriched   { border-color: var(--st-orange); }
+.hr-ring-exhausted  { border-color: var(--st-yellow); }
+.hr-ring-audited    { border-color: var(--st-green); }
+.hr-ring-distilled  { border-color: var(--st-blue);   background: var(--st-blue); }
+.hr-ring-problem    { border-color: var(--st-red);    background: var(--st-red); }
+
+.hr-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hr-marker .hr-ring { margin-left: 0; }
+.hr-text {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+.hr-text-unworked   { color: var(--text-muted); }
+.hr-text-extended   { color: var(--st-brown); }
+.hr-text-enriched   { color: var(--st-orange); }
+.hr-text-exhausted  { color: var(--st-yellow); }
+.hr-text-audited    { color: var(--st-green); }
+.hr-text-distilled  { color: var(--st-blue); }
+.hr-text-problem    { color: var(--st-red); }
+.tree-legend .hr-ring,
+.tree-row-end > .hr-ring { margin-left: 0; }
+html[data-hide-research] .hr-marker { display: none; }

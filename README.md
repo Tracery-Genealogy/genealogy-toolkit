@@ -2,7 +2,7 @@
 
 Research your family history with an AI agent, and keep it straight.
 
-Your tree lives in a **vault**: a folder of plain markdown files, one per person and one per record, that you own and can open in any editor. An agent researches in it under the rules in [`AGENT-INSTRUCTIONS.md`](AGENT-INSTRUCTIONS.md). Guard scripts check every change it makes, and a site turns the vault into a family-history website you can browse on your computer or publish.
+Your tree lives in a **vault**: a folder of plain markdown files, one per person and one per record, that you own and can open in any editor. An agent researches in it under the rules in [`AGENT-INSTRUCTIONS.md`](AGENT-INSTRUCTIONS.md), one stage at a time, by the method in [`guidance/research.md`](guidance/research.md). Guard scripts check every change it makes, and a site turns the vault into a family-history website you can browse on your computer or publish.
 
 ![The demo family's tree: each person's places, badges, and how sure the research is](docs/screenshots/tree.png)
 
@@ -34,6 +34,22 @@ cd .toolkit/examples/demo-vault && python3 ../../skills/view-tree/scripts/view_t
 
 ![A person's page](docs/screenshots/person.png)
 
+## Research
+
+Ask your agent to `/research`. A router (`scripts/pipeline.py`) picks the next person, nearest generation first, and the agent works one of five stages on them and reports:
+
+| Stage | Does |
+|---|---|
+| extend | settles the person's parents, and adds the ones the records support |
+| enrich | works the go-to records for their time and place |
+| exhaust | works the broad and lateral avenues |
+| audit | checks every source against its record, and every citation against its claim |
+| distill | brings the page to finished |
+
+Each person's stage is in their file as `research_status`, and on the site as a ring beside their name. `/status` says where the tree stands. `/autopilot` keeps research going unattended for hours, with several agents at once; that uses a lot of agent time, so try an hour on one branch first. Set how far back research goes in the site config's `[research].target_generation`.
+
+The agent uses only the access you have. It signs in to nothing itself: sign-ins, CAPTCHAs and paid records stay yours, and so does deciding whether a record is worth ordering.
+
 ## How it keeps the research honest
 
 - **The person files are the tree.** Each links to its parents, and each parent link says how well it is proven.
@@ -46,14 +62,17 @@ cd .toolkit/examples/demo-vault && python3 ../../skills/view-tree/scripts/view_t
 
 ```
 AGENT-INSTRUCTIONS.md   what an agent reads first: the vault's format and hard rules
-guidance/               the conventions (sources, citing, parents, confidence) and the guards
+guidance/               the conventions (sources, citing, parents, confidence), the research
+                        method, the writing guidance and the guards
 vault-templates/        person, source, context and hypothesis notes
 vault-skeleton/         an empty vault
 examples/demo-vault/    an invented family, filled in
-scripts/                the guards, vault setup and GEDCOM import
+scripts/                the guards, the research router, vault setup and GEDCOM import
 site/                   the family-history site
-skills/                 view-tree and import-gedcom, for agents that use skills
-workspace/              links the skills and hooks into a vault
+skills/                 the research skills (research, the five stages, autopilot, status,
+                        review, rewind, sweep), view-tree and import-gedcom
+workspace/              links the skills and hooks into a vault; multi-session/ is an
+                        example for several agents working one vault at once
 ```
 
 ## Have it done for you

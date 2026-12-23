@@ -4,6 +4,7 @@ name: check
 # the newest: .github/smoke-test.sh.
 on:
   push:
+    branches: ["**"]  # a release's tag would run it a second time
   pull_request:
   workflow_dispatch:
 

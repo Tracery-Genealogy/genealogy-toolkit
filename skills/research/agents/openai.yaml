@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research"
+  short_description: "Run the five-stage genealogy pipeline"
+  default_prompt: "Use $research to complete the next routed genealogy research stage."

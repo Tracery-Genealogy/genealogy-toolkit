@@ -14,6 +14,7 @@ father: ""
 edge_mother: unassessed
 edge_father: open
 research_confidence: confirmed
+research_status: unworked
 ---
 
 # Per Hansson

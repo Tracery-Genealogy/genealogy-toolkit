@@ -3058,7 +3058,7 @@ _ID_LABELS = {
     "findagrave": "Find a Grave", "wikitree": "WikiTree",
     "newspapers_com": "Newspapers.com", "arkivdigital": "ArkivDigital",
     "geni": "Geni", "ancestry": "Ancestry", "gameo": "GAMEO",
-    "billiongraves": "BillionGraves",
+    "billiongraves": "BillionGraves", "myheritage": "MyHeritage",
 }
 _ID_URLS = {
     "fs_ark": lambda v: f"https://www.familysearch.org/ark:/61903/{v.lstrip('/')}",
@@ -3145,8 +3145,8 @@ _DOC_TYPE_LABELS = {
     "church_record": "Church Record", "will_probate": "Will & Probate",
     "deed_legal": "Deed & Legal", "military": "Military",
     "immigration": "Immigration", "newspaper": "Newspaper",
-    "obituary": "Obituary", "book": "Book", "letter": "Letter",
-    "other": "Other",
+    "obituary": "Obituary", "book": "Book", "article": "Article",
+    "letter": "Letter", "account": "Account", "other": "Other",
 }
 
 
@@ -3611,7 +3611,7 @@ def _child_dates_from_pages_md(inner: str) -> str:
 
     A list entry that copied the dates went stale whenever later research changed the
     child's page, so a linked item carries none: the fate, notes and sources only
-    (`vault-templates/person.md`). The dates are read off the child's page here and set in
+    (Children in `guidance/conventions.md`). The dates are read off the child's page here and set in
     the slot after the label, where an unlinked item writes its own. A private child gets
     none, and an item not in the list's shape is left as written (the children guard
     flags it). Off-branch children keep their dates; excluded ones were stripped upstream."""
@@ -3628,7 +3628,7 @@ def _child_dates_from_pages_md(inner: str) -> str:
     return "\n".join(out)
 
 
-# The controlled fate vocabulary (`vault-templates/person.md`, THE LIST; enforced by
+# The controlled fate vocabulary (Children in `guidance/conventions.md`; enforced by
 # scripts/validate_children_storage.py) and the label each shows as on the site.
 _CHILD_FATE_LABELS = {
     "stillborn": "Stillborn",

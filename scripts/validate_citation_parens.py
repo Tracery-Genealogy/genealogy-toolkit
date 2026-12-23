@@ -37,10 +37,11 @@ hyperlink, not a superscript, so parens around it may be perfectly good prose â€
 and per guidance/conventions.md (Citing) an alias is the correct way to
 name a source as part of the narrative.
 
-Frontmatter, table rows, HTML comments and code spans are masked out: table
-cells reach the reader through a different path (vault.py folds the Source
-column into the value), and comments carry editor guidance that may cite by way
-of example.
+Frontmatter, HTML comments and code spans are masked out: comments carry editor
+guidance that may cite by way of example. Table rows are prose masking's blind spot
+(it skips lines starting with `|`), so they get their own pass: a wrapped citation
+in a cell (`1850 ([[A]])`, the shape the Conflicting Evidence table used to teach)
+publishes as "(11)" just the same.
 
 Exits non-zero listing every file, line and offending span.
 """
@@ -82,6 +83,9 @@ def main():
         if "([[" not in text and "[[[" not in text and "[ [[" not in text:
             continue
         blocked = prose_masked_spans(text)
+        # Prose masking hides table rows, but a cell renders a wrapped citation the
+        # same way; unmask them for this guard alone.
+        blocked = [(a, b) for a, b in blocked if not text[a:b].lstrip().startswith("|")]
         seen = set()
         for wrapper in (WRAPPED, BRACKETED):
             for m in wrapper.finditer(text):

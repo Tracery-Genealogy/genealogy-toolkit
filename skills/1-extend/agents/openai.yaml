@@ -1,0 +1,4 @@
+interface:
+  display_name: "1 · Extend"
+  short_description: "Find and resolve a person’s parent edges"
+  default_prompt: "Use $1-extend to complete the parent-edge stage for the routed person."

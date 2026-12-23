@@ -1,0 +1,4 @@
+interface:
+  display_name: "3 · Exhaust"
+  short_description: "Run a broad lateral research sweep"
+  default_prompt: "Use $3-exhaust to broadly sweep the routed person’s untried avenues."

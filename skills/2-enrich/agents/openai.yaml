@@ -1,0 +1,4 @@
+interface:
+  display_name: "2 · Enrich"
+  short_description: "Work the go-to records for one person"
+  default_prompt: "Use $2-enrich to work the routed person’s go-to sources."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autopilot"
+  short_description: "Research or clean up a tree unattended"
+  default_prompt: "Use $autopilot to keep researching this branch for the next few hours."

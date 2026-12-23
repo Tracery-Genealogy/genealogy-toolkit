@@ -14,6 +14,7 @@ father: ""
 edge_mother: stalled
 edge_father: stalled
 research_confidence: uncertain
+research_status: exhausted
 ---
 
 # Unknown Wife of George Webb
@@ -23,7 +24,11 @@ research_confidence: uncertain
 | Field | Value | Source |
 |---|---|---|
 | Full Name | Unknown Wife of George Webb | — |
+| Born | — | — |
 | Died | About 1869, Pennsylvania | [[Avery_family_genealogy_1952]] |
+| Burial | — | — |
+| Father | — | — |
+| Mother | — | — |
 | Spouse | [[George_Webb]] | [[Avery_family_genealogy_1952]] |
 
 ## Biography

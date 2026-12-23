@@ -1,0 +1,6 @@
+<span class="tree-legend-label" title="How far each person has been worked">Research</span>
+<div class="tree-legend-row">
+  {%- for s in ['distilled', 'audited', 'exhausted', 'enriched', 'extended', 'problem', 'unworked'] %}
+  <span class="tree-legend-item"><span class="hr-ring hr-ring-{{ s }}"></span> {{ s }}</span>
+  {%- endfor %}
+</div>

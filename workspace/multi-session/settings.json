@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.toolkit/workspace/multi-session/record-change.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.toolkit/workspace/multi-session/stop-guards.sh\"",
+            "timeout": 30,
+            "statusMessage": "Running vault guards"
+          }
+        ]
+      }
+    ]
+  }
+}

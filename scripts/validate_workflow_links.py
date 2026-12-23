@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only guard: a published note never wikilinks to a working-folder note.
 
-The vault's numbered working folders (AGENT-INSTRUCTIONS.md, "Working Folders")
+The vault's numbered working folders (AGENT-INSTRUCTIONS.md, "Working folders")
 hold internal research process — the `02_Backlog/` index of cross-person jobs,
 `04_Records_To_Order/` request queues, `03_Research_Accounts/` logins and
 subscription state, and `01_User_Notes/` scratch. None of it is published, and
@@ -55,7 +55,7 @@ import sys
 import _vault
 from _vault import WIKILINK
 
-# The vault's internal working folders (AGENT-INSTRUCTIONS.md, "Working Folders").
+# The vault's internal working folders (AGENT-INSTRUCTIONS.md, "Working folders").
 WORKING_ROOTS = ("01_User_Notes", "02_Backlog", "03_Research_Accounts", "04_Records_To_Order")
 # Everything the site publishes. `About/Intro.md` is the home page's intro.
 PUBLISHED_ROOTS = ("People", "Source_Notes", "Context", "Hypotheses", "About")

@@ -208,6 +208,7 @@ guards=(
   "validate_dates.py"
   "validate_children_storage.py"
   "validate_person_enums.py"
+  "validate_research_status.py"
   "validate_regions.py"
   "validate_attributes.py"
   "validate_stems.py"

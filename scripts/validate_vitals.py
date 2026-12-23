@@ -2,10 +2,11 @@
 """Read-only guard: the `## Vital Information` table holds only canonical rows,
 in canonical order.
 
-vault-templates/person.md is the spec. The table is a person's identity and how
+The rows are in vault-templates/person.md, the rules in Vital Information in
+guidance/conventions.md. The table is a person's identity and how
 they attach to the tree; everything else is biography.
 
-  TIER 1 is a checklist. A blank row is a research gap; fill it whenever known.
+  TIER 1 is a checklist, always present: an unknown is '— | —'. Fill it whenever known.
       Full Name  Born  Died  Burial  Father  Mother  Spouse
 
   TIER 2 is admitted on merit. A blank row is normal.
@@ -168,6 +169,9 @@ UNSOURCED_MAX = 60
 # "(see Identification)", "(see Conflicting Evidence)" — the table pointing at the
 # section that should own the material outright.
 CROSS_REF = re.compile(r"\(\s*see\s+[A-Z]")
+# A parent cell's own word for how good the link is, which the edge badge already says.
+BADGE_WORDS = re.compile(r"(?i)\((?:probable|possible|contested|disputed|confirmed|unproven)\)"
+                         r"|\b(?:probably|possibly)\b")
 
 
 def vitals_rows(body):
@@ -219,6 +223,10 @@ def check_content(rows, advisories):
                                         "source — an unsourced cell this long is "
                                         "commentary, not a fact; an unfilled row is "
                                         "an em dash alone"))
+        if label in ("Father", "Mother") and BADGE_WORDS.search(bare):
+            advisories.append((line_no, f"{label!r} restates the edge, which the site "
+                                        "shows as a badge: keep the link and drop "
+                                        f"{BADGE_WORDS.search(bare).group(0)!r}"))
         if CROSS_REF.search(bare):
             advisories.append((line_no, f"{label!r} cross-references another section "
                                         "— what it points at should live there only"))
@@ -292,10 +300,11 @@ def main():
         # first. This output IS the migration worklist, so the ordering matters.
         found = []
 
-        labels = [lab for lab, _v, _s, _ln in rows]
-        if "Full Name" not in labels:
-            found.append((0, "the 'Full Name' row is always present — it states the "
-                             "name as evidenced, with every recorded variant"))
+        labels = {"Spouse" if SPOUSE_NUMBERED.match(lab) else lab for lab, _v, _s, _ln in rows}
+        missing = [lab for lab in TIER1 if lab not in labels]
+        if missing:
+            found.append((0, f"missing {', '.join(repr(m) for m in missing)}: the Tier 1 rows "
+                             "are always present, as '— | —' when unknown"))
 
         for label, _value, _source, line_no in rows:
             if label in CANON_INDEX or SPOUSE_NUMBERED.match(label):

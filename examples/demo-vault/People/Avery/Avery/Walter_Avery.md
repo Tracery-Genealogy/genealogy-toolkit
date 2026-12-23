@@ -14,6 +14,8 @@ father: "[[Thomas_Avery]]"
 edge_mother: confirmed
 edge_father: confirmed
 research_confidence: confirmed
+research_status: distilled
+distilled_on: 2026-12-23
 ---
 
 # Walter Avery

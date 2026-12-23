@@ -9,7 +9,7 @@ the mother is not, a placeholder mother (`Unknown Wife of <Father>`, surname
 `(Unknown)`, `sex: F`) holds the list. The website pulls each mother's list onto the
 father's page, so storing it twice would only let the two copies drift. The authoring
 rules for the blended-family cases R6-R8 guard (a wife's own file, `By ...` clauses on
-a mixed list) are in guidance/blended-families.md.
+a mixed list) are in guidance/unusual-families.md.
 
 Rules:
   R1 (error)   Anyone referenced as a `father:` by ≥1 child must NOT have a numbered
@@ -36,11 +36,11 @@ Rules:
   R8 (warning) Attribution belongs on the ITEMS, not on group headers. The site reads
                `By …` clauses on numbered items only, so a list split into co-parent
                groups by header line alone is pulled onto every father's page whole.
-  R10 (warning) Every numbered item is in the list's shape (vault-templates/person.md):
+  R10 (warning) Every numbered item is in the list's shape (Children, guidance/conventions.md):
                `**[[Child]]** — *fate*. notes` for a child with a person file, which
                carries NO dates (the site shows the child's own `born:`/`died:`), and
                `**Name** — b. date, d. date. *fate*. notes` for one without. The fate is
-               one of the template's terms. A linked item still carrying dates is told
+               one of the terms Children lists. A linked item still carrying dates is told
                whether they agree with the child's page, so a disagreement gets checked
                before the copy is dropped.
   R9 (error)   No item on a PUBLISHED page may expose a redacted person: no bare
@@ -350,7 +350,7 @@ def main():
             errors.append(
                 f"[R1] {p['rel']}: is a father but has a numbered ## Children list "
                 f"({len(p['numbered'])} entries) — move it to the mother and leave a "
-                f"pointer (_Children recorded under [[Mother]]._); see guidance/blended-families.md."
+                f"pointer (_Children recorded under [[Mother]]._); see guidance/unusual-families.md."
             )
 
     # R2: every child with a father must have a mother.
@@ -519,7 +519,7 @@ def main():
                     f"not hers. Move them to that wife's own file (a placeholder mother, "
                     f"Unknown Wife of <Father>, is fine) and link her from his pointer; the "
                     f"site drops the item rather than show it under this mother. See "
-                    f"guidance/blended-families.md."
+                    f"guidance/unusual-families.md."
                 )
 
         # R7: with two or more father PAGES pulling this list, an item needs something to
@@ -535,7 +535,7 @@ def main():
                     f"[R7] {p['rel']}: ## Children item {n} carries no 'By …' clause and no "
                     f"child link with a father, but {len(fathers)} fathers with person files "
                     f"({', '.join(sorted(fathers))}) pull this list — the site cannot place "
-                    f"it, so it shows on every one of their pages. See guidance/blended-families.md."
+                    f"it, so it shows on every one of their pages. See guidance/unusual-families.md."
                 )
 
         # R8: attribution written as a group header is invisible to the site's filter.
@@ -549,7 +549,7 @@ def main():
                     f"[R8] {p['rel']}: ## Children is split into co-parent groups by header "
                     f"line ({', '.join(named)}), but the site reads attributions from the "
                     f"numbered items only — it pulls the whole list onto each father's page. "
-                    f"Add a 'By …' clause to every item; see guidance/blended-families.md."
+                    f"Add a 'By …' clause to every item; see guidance/unusual-families.md."
                 )
 
     checked = len(people)

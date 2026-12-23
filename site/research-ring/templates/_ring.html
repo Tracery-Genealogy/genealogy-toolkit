@@ -1,0 +1,9 @@
+{# The research_status ring for `p` (a person, or a tree row), and with `label` its
+   word. A missing or unknown value reads as unworked. #}
+{%- set s = (p.fields or {}).get('research_status', 'unworked') if p.fields is defined else 'unworked' -%}
+{%- if s not in ['unworked', 'extended', 'enriched', 'exhausted', 'audited', 'distilled', 'problem'] %}{% set s = 'unworked' %}{% endif -%}
+{%- if label -%}
+<span class="hr-marker"><span class="hr-ring hr-ring-{{ s }}" title="Research: {{ s }}"></span><span class="hr-text hr-text-{{ s }}">{{ s }}</span></span>
+{%- else -%}
+<span class="hr-ring hr-ring-{{ s }}" title="Research: {{ s }}"></span>
+{%- endif -%}

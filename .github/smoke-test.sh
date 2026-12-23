@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A new user's first hour, end to end, on whatever computer runs it (CI runs it on
 # Linux): make a vault, wire it up, run the guards, serve the site and stop it,
-# export the demo vault, and import the demo's GEDCOM into the new vault.
+# export the demo vault, route and land one research unit on it, and import the
+# demo's GEDCOM into the new vault.
 #
 #   bash .github/smoke-test.sh            from the toolkit; uses $GENEALOGY_PY,
 #                                         else the venv SETUP.md makes
@@ -30,7 +31,8 @@ test -f AGENTS.md || fail "init_vault.py wrote no AGENTS.md"
 
 step "Wire up the agent"
 bash .toolkit/workspace/bootstrap.sh
-for need in .claude/skills/view-tree .agents/skills/import-gedcom .claude/settings.json; do
+for need in .claude/skills/view-tree .agents/skills/import-gedcom .claude/skills/research \
+            .agents/skills/autopilot .claude/settings.json; do
   test -e "$need" || fail "bootstrap.sh made no $need"
 done
 
@@ -57,6 +59,26 @@ for icon in favicon.svg favicon.ico apple-touch-icon.png; do
   test -s "$WORK/demo-build/favicon/$icon" || fail "the demo froze with no favicon/$icon"
 done
 test -s "$WORK/demo-build/family-tree.ged" || fail "the demo froze with no family-tree.ged"
+grep -q 'hr-ring-distilled' "$WORK/demo-build/index.html" || fail "the demo froze with no research ring"
+
+step "Route one research unit on the demo vault, and land it"
+first="$(cd "$DEMO" && "$PY" ../../scripts/pipeline.py --next | head -n 1)"
+echo "routed: $first"
+slug="${first%% *}"; rest="${first#* }"; stage="${rest%% *}"
+case "$stage" in
+  extend) done=extended ;; enrich) done=enriched ;; exhaust) done=exhausted ;;
+  audit) done=audited ;; *) fail "pipeline.py --next routed no growing or audit stage: $first" ;;
+esac
+page="$(cd "$DEMO" && find People -name "$slug.md" | head -n 1)"
+test -n "$page" || fail "pipeline.py --next routed $slug, which has no page"
+sed -i.bak "s/^research_status: .*/research_status: $done/" "$DEMO/$page" && rm "$DEMO/$page.bak"
+(cd "$DEMO" && bash ../../scripts/run-guards.sh >/dev/null) || fail "the guards fail after landing $slug as $done"
+after="$(cd "$DEMO" && "$PY" ../../scripts/pipeline.py --next | head -n 1)"
+echo "then:   $after"
+test -n "$after" && test "$after" != "$first" || fail "the router offered $first again after it landed"
+(cd "$DEMO" && "$PY" ../../scripts/pipeline.py --problems | grep -q Clara_Webb) || fail "pipeline.py --problems lists no parked page"
+(cd "$DEMO" && "$PY" ../../scripts/cleanup_check.py Walter_Avery | grep -q 'Walter_Avery: clear') || fail "the demo's distilled page isn't clear"
+(cd "$DEMO" && "$PY" ../../scripts/frontier.py >/dev/null) || fail "frontier.py failed on the demo vault"
 
 step "Import the demo's GEDCOM into the new vault"
 "$PY" .toolkit/scripts/gedcom_to_vault.py "$WORK/demo-build/family-tree.ged" .

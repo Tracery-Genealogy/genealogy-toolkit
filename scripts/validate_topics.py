@@ -27,7 +27,7 @@ checks:
     `file:`. The site renders embeds as figures through the owning note (that's
     what ships the image, gates privacy, and links the citation); an unowned
     embed silently drops from the page, so it's an authoring error, not a nit.
-    Rules: vault-templates/context.md.
+    Rules: Topic notes in guidance/conventions.md.
 
 Exits non-zero (and lists every problem) on any violation. Absent Context/ or
 Hypotheses/ folders are fine (a vault may have neither yet).
@@ -136,7 +136,7 @@ def check_root(root, section, slugs, src_stems, src_files, errors):
                     errors.append(
                         f"{rel}: body embed ![[{target.strip()}]] has no owning source note — "
                         "the site drops it silently. Images ship via source notes "
-                        "(see vault-templates/context.md)")
+                        "(see Topic notes in guidance/conventions.md)")
     return checked
 
 

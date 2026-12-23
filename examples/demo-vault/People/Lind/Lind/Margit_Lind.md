@@ -15,6 +15,7 @@ father: "[[Anders_Lind]]"
 edge_mother: confirmed
 edge_father: confirmed
 research_confidence: confirmed
+research_status: exhausted
 ---
 
 # Margit Lind

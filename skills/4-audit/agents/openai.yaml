@@ -1,0 +1,4 @@
+interface:
+  display_name: "4 · Audit"
+  short_description: "Verify a person’s sources and hypotheses"
+  default_prompt: "Use $4-audit to verify the routed person’s evidence and hypotheses."

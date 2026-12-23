@@ -1,0 +1,4 @@
+interface:
+  display_name: "5 · Distill"
+  short_description: "Rewrite Evidence into conclusion state"
+  default_prompt: "Use $5-distill to distill the next audited people in one branch."

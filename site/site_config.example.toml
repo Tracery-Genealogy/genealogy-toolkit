@@ -40,6 +40,8 @@ manifest_short_name = "Genealogy"
 # credit = false                       # leave out the footer's small "Made with Tracery's free toolkit" link
 # extensions = ["../my-extension"]     # optional: folders that add to the site without
 #                                      # forking it (README.md, Extensions)
+# research_ring = false                # leave out the research ring (each person's
+#                                      # research_status) on tree rows and person pages
 
 [people]
 # Slugs (file stems) of the focal person/couple who anchor the pedigree.
@@ -61,6 +63,18 @@ excluded = ["Jane_Smith", "John_Jones", "Robert_Smith", "Ellen_Example"]
 # only about their people are withheld, and the sidebar shows just the sides these
 # branches roll up to. Notes that name both stay, with the others' names as plain text.
 # branches = ["Smith", "Doe"]
+
+[research]
+# How many generations back from the focal people research goes (guidance/research.md):
+# 0 is the focal people, 2 their grandparents, 8 their 6th great-grandparents. The
+# router (scripts/pipeline.py) seeks no parents for people at it; people found past it
+# stay on the tree and are finished, but get no new research. Unset, research never
+# stops.
+target_generation = 6
+
+# [writing]
+# spelling = "american"   # optional: the publish check (scripts/cleanup_check.py
+#                         # --publish) flags British spellings in published prose
 
 [privacy]
 # Anyone with `life_status: living`, or born after this year with no recorded
@@ -142,10 +156,11 @@ Roe   = 320
 # ── Source-note id keys (optional) ────────────────────────────────────────────
 # The allowed key vocabulary for source notes' `ids:` frontmatter (hard external
 # record identifiers; validate_sources.py enforces keys and per-key uniqueness).
-# Omit to fall back to the built-in default catalog: fs_ark, findagrave,
-# newspapers_com, arkivdigital, geni, ancestry, gameo, billiongraves.
+# Omit to fall back to the built-in default catalog: fs_ark, fs_pid, ancestry,
+# myheritage, findagrave, billiongraves, newspapers_com, wikitree, geni. A list
+# here replaces it, so repeat the defaults you use beside your own keys.
 # [source]
-# id_keys = ["fs_ark", "findagrave", "newspapers_com", "arkivdigital", "geni", "ancestry", "gameo", "billiongraves"]
+# id_keys = ["fs_ark", "fs_pid", "ancestry", "findagrave", "my_archive"]
 
 # ── Places (optional) ─────────────────────────────────────────────────────────
 # `region:` values must resolve to a key in site/places.tsv: every continent and

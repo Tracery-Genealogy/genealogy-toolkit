@@ -16,6 +16,7 @@ father: ""
 edge_mother: unassessed
 edge_father: unassessed
 research_confidence: probable
+research_status: unworked
 ---
 
 # Josiah Avery

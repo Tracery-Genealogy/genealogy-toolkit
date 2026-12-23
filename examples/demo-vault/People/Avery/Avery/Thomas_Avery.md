@@ -14,6 +14,7 @@ father: "[[Josiah_Avery]]"
 edge_mother: confirmed
 edge_father: probable
 research_confidence: confirmed
+research_status: exhausted
 ---
 
 # Thomas Avery

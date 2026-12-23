@@ -215,8 +215,8 @@ def attributes_tag_slugs():
 # vaults / bare Python 3.9; a real vault config can extend this via a `[source]`
 # id_keys list, the same override pattern as `attributes_tag_slugs()`.
 _DEFAULT_ID_KEYS = [
-    "fs_ark", "fs_pid", "findagrave", "newspapers_com", "arkivdigital", "geni",
-    "ancestry", "gameo", "billiongraves", "wikitree",
+    "fs_ark", "fs_pid", "ancestry", "myheritage", "findagrave", "billiongraves",
+    "newspapers_com", "wikitree", "geni",
 ]
 # fs_ark vs fs_pid: an ark (`1:1:XXXX-XXX`) identifies a RECORD in a FamilySearch
 # historical collection; a pid (`XXXX-XXX`) identifies a PERSON in the community

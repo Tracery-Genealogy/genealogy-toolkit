@@ -1,0 +1,4 @@
+interface:
+  display_name: "Status"
+  short_description: "Where a tree's research stands"
+  default_prompt: "Use $status to tell me where this tree stands."

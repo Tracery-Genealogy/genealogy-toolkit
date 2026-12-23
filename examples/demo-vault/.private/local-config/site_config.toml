@@ -17,6 +17,10 @@ focal = ["Walter_Avery", "Margit_Lind"]
 # starts at grandparents, which suits a deeper tree).
 tree_start_generation = 1
 
+[research]
+# Research goes back to the focal couple's great-grandparents (generation 3).
+target_generation = 3
+
 [privacy]
 # Anyone living, or born after this year with no death date, is shown as a name only.
 birth_year_cutoff = 1940

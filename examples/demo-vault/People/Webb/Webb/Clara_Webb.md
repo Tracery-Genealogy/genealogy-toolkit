@@ -15,6 +15,7 @@ father: "[[George_Webb]]"
 edge_mother: open
 edge_father: confirmed
 research_confidence: confirmed
+research_status: problem
 ---
 
 # Clara Webb
@@ -53,3 +54,4 @@ She married Thomas Avery at Wooster in 1889.[[Avery_family_genealogy_1952]] In 1
 ### Open Questions
 
 - The evidence doesn't yet establish who Clara's mother was; her father's Civil War pension file, which would list his marriages, would settle it. A candidate name is weighed in [[Mother_of_Clara_Webb|the hypothesis on her mother]].
+- Ordering that pension file is recommended: it is held offline, and no free record found so far names her mother.

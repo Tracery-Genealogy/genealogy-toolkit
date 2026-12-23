@@ -15,6 +15,7 @@ father: ""
 edge_mother: open
 edge_father: open
 research_confidence: confirmed
+research_status: unworked
 ---
 
 # Lydia Moore

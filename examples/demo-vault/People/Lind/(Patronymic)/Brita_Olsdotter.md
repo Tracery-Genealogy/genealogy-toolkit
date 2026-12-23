@@ -14,6 +14,7 @@ father: ""
 edge_mother: unassessed
 edge_father: open
 research_confidence: probable
+research_status: unworked
 ---
 
 # Brita Olsdotter
@@ -49,7 +50,7 @@ Brita Olsdotter was born in Ockelbo parish in 1845 and married the tenant farmer
 
 | Fact | Source 1 | Source 2 | Settled as |
 |---|---|---|---|
-| Birth year | 1845, with a full date ([[Per_Hansson_household_exam_1886]]) | about 1843, from "in her 77th year" at her death ([[Lind_family_letter_1920]]) | 1845 favored: the parish kept the roll from its own registers, while the letter's age is a daughter's recollection. Her baptism entry would settle it. |
+| Birth year | 1845, with a full date.[[Per_Hansson_household_exam_1886]] | About 1843, from "in her 77th year" at her death.[[Lind_family_letter_1920]] | 1845 favored: the parish kept the roll from its own registers, while the letter's age is a daughter's recollection. Her baptism entry would settle it. |
 
 ### Open Questions
 

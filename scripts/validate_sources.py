@@ -75,11 +75,11 @@ VOCAB = {
     "portrait", "photo", "photo_place", "photo_item", "gravestone", "map",
     "artwork", "census", "vital_record", "church_record", "will_probate",
     "deed_legal", "military", "immigration", "newspaper", "obituary", "book",
-    "letter", "other",
+    "article", "letter", "account", "other",
 }
 
 # Category folder (Source_Notes/<Category>/...) -> the document_type slugs that
-# belong there (vault-templates/source.md's Folders/vocabulary sections). A
+# belong there (Filing, under Source notes in guidance/conventions.md). A
 # folder name outside this map is skipped, not flagged — a fixture or a not-yet
 # -catalogued folder shouldn't hard-fail the guard.
 CATEGORY_DOC_TYPES = {
@@ -90,9 +90,8 @@ CATEGORY_DOC_TYPES = {
     "Military": {"military"},
     "Legal": {"will_probate", "deed_legal"},
     "Newspaper": {"newspaper", "obituary"},
-    # Archive/ is the established catch-all for research-database and repository
-    # finds (ArkivDigital church records, census extracts, compiled genealogies),
-    # so any document_type is at home there.
+    # Archive/ is the catch-all (repository finds, books, articles, accounts), so
+    # any document_type is at home there.
     "Archive": None,
 }
 
