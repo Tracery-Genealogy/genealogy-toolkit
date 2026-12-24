@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The tree's open ends: direct ancestors missing a father and/or mother link,
-shallowest generation first, with each missing edge's `edge_father`/`edge_mother`
-state. Read-only.
+"""The tree's open ends: direct ancestors missing a father and/or mother (or
+holding only an "Unknown Wife of …" placeholder), shallowest generation first, with
+each missing edge's `edge_father`/`edge_mother` state. Read-only.
 
 "Direct" and "generation" count from the focal people of every tree the vault
 publishes (site/lineage.py), so a vault with a cousins' tree beside the main one
@@ -22,7 +22,7 @@ import _vault  # noqa: E402
 from _vault import read_md, scalar, split_frontmatter  # noqa: E402
 
 from lineage import direct_line, generations  # noqa: E402
-from pipeline import ABOVE, AT, load_trees, tree_places  # noqa: E402
+from pipeline import ABOVE, AT, identified, load_trees, people, tree_places  # noqa: E402
 
 branch = sys.argv[1] if len(sys.argv) > 1 else None
 roots = _vault.focal_slugs()
@@ -31,6 +31,7 @@ if not any(r in parents for r in roots):
     sys.exit("frontier: no [people].focal slug in any site config matches a person file")
 direct = direct_line(parents, roots)
 gen = generations(parents, roots)
+index = {row.slug: row for row in people(parents)}
 place = tree_places(load_trees(parents, _vault.branch_map()))
 
 rows = []
@@ -42,7 +43,7 @@ for f in _vault.PEOPLE.rglob("*.md"):
     if branch and b != branch:
         continue
     missing = [(k, (scalar(fm, f"edge_{k}") or "unassessed").strip())
-               for k, p in zip(("father", "mother"), parents[f.stem]) if not p]
+               for k, p in zip(("father", "mother"), parents[f.stem]) if not identified(p, index)]
     if missing:
         rows.append((gen.get(f.stem, 10**6), b, f.stem, missing))
 rows.sort()

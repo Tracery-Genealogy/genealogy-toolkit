@@ -9,9 +9,10 @@ Your tree lives in a **vault**: a folder of plain markdown files, one per person
 ## What you need
 
 - **An AI agent that can work in a folder on your computer**: read and write its files, run commands, and search the web for records. It learns the vault's format from `AGENTS.md`, which the setup writes.
+- **git**, to download the toolkit and its updates, and to keep your vault's history if you like.
 - **Python 3.12 or newer** for the site and the guards.
 - **macOS or Linux.** On Windows, use WSL: the vault relies on symlinks and bash scripts.
-- Optional: [Obsidian](https://obsidian.md) to read and edit the vault yourself, and git to keep its history.
+- Optional: [Obsidian](https://obsidian.md) to read and edit the vault yourself.
 
 ## Quickstart
 

@@ -14,7 +14,7 @@ RUNNER="$PROJECT_DIR/.toolkit/scripts/run-guards.sh"
 PY="${GENEALOGY_PY:-$HOME/.venvs/genealogy-site/bin/python}"
 [ -f "$RUNNER" ] || exit 0
 if [ ! -x "$PY" ]; then
-  printf '{"systemMessage":"The vault guards did not run: no Python at %s. Make the venv (SETUP.md, step 2) or set GENEALOGY_PY where your agent starts."}\n' "$(printf '%s' "$PY" | tr -d '\\"')"
+  printf '{"systemMessage":"The vault guards did not run: no Python at %s. Make the venv (SETUP.md) or set GENEALOGY_PY where your agent starts."}\n' "$(printf '%s' "$PY" | tr -d '\\"')"
   exit 0
 fi
 VAULT="$("$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import _vault; print(_vault.VAULT)' "$(dirname "$RUNNER")" 2>/dev/null || true)"

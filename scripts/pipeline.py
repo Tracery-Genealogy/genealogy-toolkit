@@ -260,11 +260,22 @@ def argued() -> set[str]:
     return _ARGUED
 
 
-def open_edge(row: PersonRow) -> bool:
-    """Whether a parent edge is still work for extend: a missing parent with a lead or
-    never assessed, or a `disputed` link whose case no open Hypotheses note holds yet."""
+def identified(parent: str, index: dict[str, PersonRow]) -> bool:
+    """Whether a parent link names someone. An "Unknown Wife of …" placeholder only holds
+    the children together: her edge is still a missing parent's (as in
+    validate_relationships.py)."""
+    if not parent or parent.lower().startswith("unknown_"):
+        return False
+    return parent not in index or not index[parent].name.lower().startswith("unknown ")
+
+
+def open_edge(row: PersonRow, index: dict[str, PersonRow]) -> bool:
+    """Whether a parent edge is still work for extend: a missing parent (or only a
+    placeholder) with a lead or never assessed, or a `disputed` link whose case no open
+    Hypotheses note holds yet."""
     edges = ((row.father, row.edge_father), (row.mother, row.edge_mother))
-    return (any(not parent and edge in ("open", "unassessed") for parent, edge in edges)
+    return (any(edge in ("open", "unassessed") and not identified(parent, index)
+                for parent, edge in edges)
             or (any(edge == "disputed" for _, edge in edges) and row.slug not in argued()))
 
 
@@ -280,13 +291,13 @@ def next_stage(row: PersonRow, index: dict[str, PersonRow], place: dict[str, int
     # A finished page whose missing parent still has a lead (or was never assessed) goes
     # back to extend; only its edges change there, and research_status stays `distilled`.
     # At the target row those edges wait until the target is raised.
-    if row.status == "distilled" and open_edge(row):
+    if row.status == "distilled" and open_edge(row, index):
         return "extend" if own == BELOW else None
     # Extend evaluates parent edges, so it runs while an edge is unassessed, an open
     # lead exists, or a disputed link isn't argued yet. Edges already resolved leave
     # extend nothing to do: skip straight to enrich rather than dead-ending. At the
     # target row extend doesn't run.
-    if stage == "extend" and (own == AT or not open_edge(row)):
+    if stage == "extend" and (own == AT or not open_edge(row, index)):
         stage = "enrich"
     # A parent past the target gets no more research, so it doesn't hold the child up.
     if stage in FINISHING and not all(
@@ -406,7 +417,7 @@ def route_label(row: PersonRow, index: dict[str, PersonRow], place: dict[str, in
     if routed:
         return routed
     own = place.get(row.slug, BELOW)
-    if own == AT and row.status == "distilled" and open_edge(row):
+    if own == AT and row.status == "distilled" and open_edge(row, index):
         return "at target"
     return "waiting" if NEXT_STAGE.get(row.status) else "-"
 

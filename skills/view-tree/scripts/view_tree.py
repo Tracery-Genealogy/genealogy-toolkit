@@ -6,7 +6,7 @@
     python3 view_tree.py --stop     stop it
 
 Prints the address, the log file and how to stop it. Any Python 3 runs this; the
-server itself runs in the site's own Python (SETUP.md, step 2).
+server itself runs in the site's own Python (SETUP.md).
 
 It serves the vault it is run from: the site config is found by walking up from the
 working folder, else from $CLAUDE_PROJECT_DIR (.private/local-config/site_config.toml),
@@ -176,7 +176,7 @@ def main() -> int:
     py = find_python()
     if not py.exists():
         sys.exit(f"ERROR: Python not found at {py}\n"
-                 "Create the venv as the toolkit's SETUP.md says (step 2), or set GENEALOGY_PY.")
+                 "Create the venv as the toolkit's SETUP.md says, or set GENEALOGY_PY.")
     port = choose_port(config)
     log = Path(os.environ.get("GENEALOGY_LOG") or TMP / f"genealogy-site-{port}.log")
     url = f"http://localhost:{port}/"
