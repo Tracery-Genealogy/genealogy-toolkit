@@ -64,7 +64,7 @@ THEME_ICONS = ("favicon.svg", "favicon-dark.svg", "favicon.ico", "apple-touch-ic
 
 def _theme_settings() -> dict:
     toml = THEME_ROOT / "theme.toml"
-    return tomllib.loads(toml.read_text()) if toml.is_file() else {}
+    return tomllib.loads(toml.read_text(encoding="utf-8")) if toml.is_file() else {}
 
 
 def theme_fonts() -> list[str]:
@@ -78,8 +78,8 @@ def theme_fonts() -> list[str]:
 
 def _theme_colors() -> dict:
     toml = THEME_ROOT / "theme.toml"
-    colors = tomllib.loads(toml.read_text()).get("colors", {}) if toml.is_file() else {}
-    return colors or tomllib.loads((config._DEFAULT_THEME / "theme.toml").read_text())["colors"]
+    colors = tomllib.loads(toml.read_text(encoding="utf-8")).get("colors", {}) if toml.is_file() else {}
+    return colors or tomllib.loads((config._DEFAULT_THEME / "theme.toml").read_text(encoding="utf-8"))["colors"]
 
 
 def theme_css() -> Markup:
@@ -118,7 +118,7 @@ def theme_mark() -> Markup | None:
     f = THEME_ROOT / "mark.svg"
     if not f.is_file():
         return None
-    svg = re.sub(r"<\?xml[^>]*>\s*", "", f.read_text()).strip()
+    svg = re.sub(r"<\?xml[^>]*>\s*", "", f.read_text(encoding="utf-8")).strip()
     svg = re.sub(r'\s(role|aria-label)="[^"]*"', "", svg, count=2)
     return Markup(svg.replace("<svg ", '<svg class="topbar-mark" aria-hidden="true" focusable="false" ', 1))
 
@@ -213,7 +213,7 @@ def inject_globals():
         "site_brand": config.SITE_BRAND,
         # The footer: when this build was made (a frozen site's publish date), who
         # researched the tree, and the credit to the toolkit.
-        "built_on": _dt.date.today().strftime("%B %-d, %Y"),
+        "built_on": f"{(today := _dt.date.today()):%B} {today.day}, {today.year}",
         "researched_by": config.RESEARCHED_BY,
         "researched_by_url": config.RESEARCHED_BY_URL,
         "credit": config.CREDIT,

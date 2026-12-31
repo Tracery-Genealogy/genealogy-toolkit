@@ -15,7 +15,7 @@ python3.12 -m venv ~/.venvs/genealogy-site
 bash .toolkit/workspace/bootstrap.sh
 ```
 
-This makes an empty vault with its site config (`.private/local-config/site_config.toml`), a Python environment that every vault on the computer shares (to use another, set `$GENEALOGY_PY`), and the links that give your agent its skills and a hook that checks its work.
+This makes an empty vault with its site config (`.private/local-config/site_config.toml`), a Python environment that every vault on the computer shares (to use another, set `$GENEALOGY_PY`; on Windows, set it to `~/.venvs/genealogy-site/Scripts/python.exe`), and the links that give your agent its skills and a hook that checks its work.
 
 Then open the vault in a new session, so your agent loads its instructions, skills and hook.
 

@@ -28,7 +28,7 @@ Excerpts.
 >
 > p. 5. THOMAS AVERY farmed the home place. He married at Wooster, Nov. 14, 1889, Clara Webb, daughter of George Webb. Thomas died Jan. 16, 1932, and is buried in Wooster Cemetery. Children: Rachel, b. 1891, m. Henry Ward, d. 1960; Walter, b. 1898; Edith, b. 1901, the compiler.
 >
-> p. 8. GEORGE WEBB, father of Clara, was born about 1840 in Pennsylvania and served three years in a Pennsylvania infantry regiment in the War of the Rebellion. His first wife died within a year of Clara's birth, and her name is not remembered in the family. In 1872 he came with Clara to Wooster, where he worked as a carpenter. He died Apr. 17, 1902, and is buried in Wooster Cemetery.
+> p. 8. GEORGE WEBB, father of Clara, was born about 1840 in Pennsylvania and served three years in a Pennsylvania infantry regiment in the War of the Rebellion. His first wife died within a year of Clara's birth, and her name is not remembered in the family. In 1872 he came with Clara to Wooster, where he worked as a carpenter. He died Nov. 23, 1902, and is buried in Wooster Cemetery.
 >
 > p. 11. WALTER AVERY, b. Mar. 14, 1898, farms the home place. He married June 20, 1925, Margit Lind, b. 1901 at Center City, Minn., daughter of Anders Lind (1870-1945), a native of Sweden, and Karin Berg (1874-1950), of Norway. Children: Ruth, b. 1926; Paul, b. 1929, d. 1944; Erik, b. 1933.
 

@@ -5,7 +5,7 @@ surname: "Webb"
 branch: "Webb"
 life_status: deceased
 born: "abt 1840"
-died: 1902-04-17
+died: 1902-11-23
 sex: M
 region: "PA → OH"
 description: "Union Army veteran from Pennsylvania who settled in Wooster, Ohio, as a carpenter"
@@ -27,7 +27,7 @@ research_status: exhausted
 |---|---|---|
 | Full Name | George Webb | [[Clara_Webb_death_cert_1941]][[Avery_family_genealogy_1952]] |
 | Born | About 1840, Pennsylvania | [[Avery_family_genealogy_1952]] |
-| Died | 17 April 1902, Wooster, Wayne County, Ohio | [[Avery_family_genealogy_1952]] |
+| Died | 23 November 1902, Wooster, Wayne County, Ohio | [[Avery_family_genealogy_1952]] |
 | Burial | Wooster Cemetery, Wooster, Ohio | [[Avery_family_genealogy_1952]] |
 | Father | — | — |
 | Mother | — | — |

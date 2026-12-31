@@ -313,8 +313,8 @@ def _write_noindex():
     Written after freeze() because FREEZER_REMOVE_EXTRA_FILES would otherwise delete
     files the freezer didn't generate.
     """
-    (BUILD_DIR / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
-    (BUILD_DIR / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n")
+    (BUILD_DIR / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    (BUILD_DIR / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n", encoding="utf-8")
 
 
 def _write_404():
@@ -334,7 +334,7 @@ def _write_404():
     """
     with app.test_request_context("/404"):
         html = render_template("404.html")
-    (BUILD_DIR / "404.html").write_text(html)
+    (BUILD_DIR / "404.html").write_text(html, encoding="utf-8")
 
 
 def _write_redirects():
@@ -358,7 +358,7 @@ def _write_redirects():
         if stem == relpath:  # already unqualified — the bare URL *is* the real one
             continue
         lines.append(f"/note/{stem} {note['note_url']} 301")
-    (BUILD_DIR / "_redirects").write_text("\n".join(lines) + "\n")
+    (BUILD_DIR / "_redirects").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(lines)
 
 

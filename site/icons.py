@@ -56,7 +56,7 @@ def initials() -> str:
 def colors() -> tuple[str, str]:
     """(square, letters): the site's color and the theme's paper."""
     toml = Path(config.THEME_DIR) / "theme.toml"
-    theme = tomllib.loads(toml.read_text()).get("colors", {}) if toml.is_file() else {}
+    theme = tomllib.loads(toml.read_text(encoding="utf-8")).get("colors", {}) if toml.is_file() else {}
     return (config.SITE_COLOR or theme.get("accent") or "#7a2e2a",
             theme.get("bg") or "#ffffff")
 
